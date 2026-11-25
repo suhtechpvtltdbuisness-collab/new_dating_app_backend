@@ -14,7 +14,7 @@ import {
   findValidOtp,
   revokeRefreshToken,
 } from "../repository/user.repository";
-import { presentUser } from "../presenters";
+import { isPremiumActive, presentUser } from "../presenters";
 import { displaySign, sunSignFromDate } from "./astro/zodiac";
 import { validateDob } from "../validation/astro.validation";
 import { AuthError } from "../errors/AuthError";
@@ -144,6 +144,7 @@ export async function registerWithEmail(
     userId: user._id.toString(),
     publicUserId: user.publicUserId ?? "",
     email: user.email,
+    isPremium: false,
     ...tokens,
   };
 }
@@ -166,6 +167,7 @@ export async function loginWithEmail(payload: LoginInput) {
     userId: user._id.toString(),
     publicUserId: user.publicUserId ?? "",
     email: user.email,
+    isPremium: isPremiumActive(user),
     ...tokens,
   };
 }
@@ -204,6 +206,7 @@ export async function loginWithGoogle(idToken?: string, accessToken?: string) {
     userId: user._id.toString(),
     publicUserId: user.publicUserId ?? "",
     email: user.email,
+    isPremium: isPremiumActive(user),
     ...tokens,
   };
 }
@@ -233,6 +236,7 @@ export async function loginUser(payload: Partial<LoginRequestInput>) {
     userId: user._id.toString(),
     publicUserId: user.publicUserId ?? "",
     email: user.email,
+    isPremium: isPremiumActive(user),
     ...tokens,
   };
 }

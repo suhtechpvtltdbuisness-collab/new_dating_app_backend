@@ -72,6 +72,13 @@ function isUserOnline(user: any): boolean {
   return Date.now() - new Date(user.lastActive).getTime() < ONLINE_WINDOW_MS;
 }
 
+/** Premium counts only while the subscription has not expired (no expiry = lifetime). */
+export function isPremiumActive(user: any): boolean {
+  if (!user?.isPremium) return false;
+  if (!user.premiumExpiresAt) return true;
+  return new Date(user.premiumExpiresAt).getTime() > Date.now();
+}
+
 export function presentUser(user: any) {
   if (!user) return null;
   const photos = presentPhotos(user.photos);
@@ -135,6 +142,9 @@ export function presentUser(user: any) {
     active: user.active !== false,
     isHidden: Boolean(user.isHidden),
     isIncognito: Boolean(user.isIncognito),
+    isPremium: isPremiumActive(user),
+    premiumPlanId: user.premiumPlanId ? toId(user.premiumPlanId) : null,
+    premiumExpiresAt: user.premiumExpiresAt ?? null,
   };
 }
 
@@ -177,6 +187,9 @@ export function presentPublicUser(user: any) {
     birthTime: _birthTime,
     birthTimeKnown: _birthTimeKnown,
     birthPlace: _birthPlace,
+    isPremium: _isPremium,
+    premiumPlanId: _premiumPlanId,
+    premiumExpiresAt: _premiumExpiresAt,
     selfieVerification,
     ...rest
   } = full;
