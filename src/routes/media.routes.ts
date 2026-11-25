@@ -1,4 +1,5 @@
 import express, { Router } from "express";
+import { existsSync, statSync } from "fs";
 import path from "path";
 import { Readable } from "stream";
 import { AuthError } from "../errors/AuthError";
@@ -43,25 +44,68 @@ mediaRouter.get("/view", async (req, res, next) => {
   }
 });
 
-/** Serve files stored on Railway volume or local uploads folder */
+/**
+ * Serve files stored on the Railway volume or the local uploads folder.
+ *
+ * Older blog covers were saved as `<root>/uploads/blogs/<file>` and are linked as
+ * `/media/file/uploads/blogs/<file>`; newer ones are saved as `<root>/blogs/<file>`.
+ * Both URL shapes are resolved against every storage root so old links keep working.
+ */
 const staticUploadDirs = [
   env.uploadDir,
   path.resolve(process.cwd(), "uploads"),
   path.resolve(process.cwd(), "uploads/uploads"),
-].filter(Boolean) as string[];
+]
+  .filter(Boolean)
+  .map((dir) => path.resolve(dir as string))
+  .filter((dir, index, all) => all.indexOf(dir) === index);
 
-for (const dir of staticUploadDirs) {
-  mediaRouter.use(
-    "/file",
-    express.static(dir, {
-      fallthrough: true,
-      maxAge: "1d",
-      setHeaders(res) {
-        res.setHeader("X-Content-Type-Options", "nosniff");
-      },
-    }),
-  );
+function candidateRelativePaths(requested: string): string[] {
+  const clean = requested.replace(/^\/+/, "");
+  const withoutPrefix = clean.replace(/^uploads\//, "");
+  return [...new Set([clean, withoutPrefix, `uploads/${withoutPrefix}`])];
 }
+
+mediaRouter.get(/^\/file\/(.+)$/, (req, res, next) => {
+  let requested = "";
+  try {
+    requested = decodeURIComponent(req.params[0] ?? "");
+  } catch {
+    next(new AuthError("Invalid media path", 400));
+    return;
+  }
+  if (!requested || requested.includes("..") || requested.includes("\0")) {
+    next(new AuthError("Invalid media path", 400));
+    return;
+  }
+
+  const matches: string[] = [];
+  for (const dir of staticUploadDirs) {
+    for (const relative of candidateRelativePaths(requested)) {
+      const absolute = path.resolve(dir, relative);
+      if (absolute.startsWith(dir + path.sep) && existsSync(absolute)) {
+        matches.push(absolute);
+      }
+    }
+  }
+
+  const found = matches.find((file) => statSync(file).isFile());
+  if (!found) {
+    next(new AuthError("Media file not found", 404));
+    return;
+  }
+
+  res.sendFile(
+    found,
+    {
+      maxAge: "1d",
+      headers: { "X-Content-Type-Options": "nosniff" },
+    },
+    (error) => {
+      if (error && !res.headersSent) next(error);
+    },
+  );
+});
 
 mediaRouter.get("/:mediaId", async (req, res, next) => {
   try {

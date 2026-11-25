@@ -289,10 +289,17 @@ export async function readPrivateBlob(pathname: string) {
     throw new AuthError("Blob storage is not configured", 503);
   }
 
-  const result = await get(clean, {
-    access: "private",
-    token: env.blobReadWriteToken,
-  });
+  let result: Awaited<ReturnType<typeof get>> | null = null;
+  try {
+    result = await get(clean, {
+      access: "private",
+      token: env.blobReadWriteToken,
+    });
+  } catch (error) {
+    // A missing blob is a 404, not a server error.
+    console.warn("Blob lookup failed", clean, error);
+    throw new AuthError("Not found", 404);
+  }
 
   if (!result || result.statusCode !== 200 || !result.stream) {
     throw new AuthError("Not found", 404);

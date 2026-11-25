@@ -53,6 +53,12 @@ export const env = {
   /** Railway volume mount path for persistent uploads. Empty = blob/mongo fallback. */
   uploadDir: (process.env.UPLOAD_DIR ?? "").replace(/\/$/, ""),
   blobReadWriteToken: process.env.BLOB_READ_WRITE_TOKEN ?? "",
+  /** ImageKit image storage. Used only for blog cover images; when all three are set covers go here before the volume / Blob / MongoDB. */
+  imagekit: {
+    publicKey: (process.env.IMAGEKIT_PUBLIC_KEY ?? "").trim(),
+    privateKey: (process.env.IMAGEKIT_PRIVATE_KEY ?? "").trim(),
+    urlEndpoint: (process.env.IMAGEKIT_URL_ENDPOINT ?? "").trim().replace(/\/$/, ""),
+  },
   faceRecognitionServiceUrl: (
     process.env.FACE_RECOGNITION_SERVICE_URL ?? ""
   ).replace(/\/$/, ""),

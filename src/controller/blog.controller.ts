@@ -5,6 +5,7 @@ import { put } from "@vercel/blob";
 import { env } from "../config/env";
 import { MediaModel } from "../models/Media";
 import { baseUrlOf, ensureUploadRoot } from "../services/media.service";
+import { isImageKitConfigured, uploadToImageKit } from "../services/imagekit.service";
 import {
   addBlogComment,
   adminCreateBlog,
@@ -327,8 +328,29 @@ export async function adminUploadBlogCoverHandler(
     let imageUrl = "";
     const baseUrl = baseUrlOf(req);
 
+    // 0. ImageKit: store the file there and keep only its URL in MongoDB
+    if (isImageKitConfigured()) {
+      try {
+        const cleanName =
+          file.originalname.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 80) ||
+          "cover.jpg";
+        const uploaded = await uploadToImageKit({
+          buffer: file.buffer,
+          fileName: `${Date.now()}-${cleanName}`,
+          folder: "blogs",
+          mimeType: file.mimetype,
+        });
+        imageUrl = uploaded.url;
+      } catch (imagekitErr) {
+        console.warn(
+          "[BlogCoverUpload] ImageKit upload failed, attempting fallback:",
+          imagekitErr,
+        );
+      }
+    }
+
     // 1. If persistent volume is configured (e.g. Railway persistent volume), save to volume
-    if (env.uploadDir) {
+    if (!imageUrl && env.uploadDir) {
       try {
         const root = ensureUploadRoot();
         const cleanName =
