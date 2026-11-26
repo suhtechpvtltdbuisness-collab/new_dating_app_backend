@@ -25,6 +25,7 @@ import planRouter from "./routes/plan.routes";
 import blogRouter from "./routes/blog.routes";
 import siteContentRouter from "./routes/siteContent.routes";
 import paymentRouter from "./routes/payment.routes";
+import locationRouter from "./routes/location.routes";
 
 const app = express();
 
@@ -61,7 +62,12 @@ app.use(
   }),
 );
 
-app.use(morgan("dev"));
+// Birthplace search logs itself without the query string (it holds birth place data).
+app.use(
+  morgan("dev", {
+    skip: (req) => (req as express.Request).originalUrl.startsWith("/api/v1/locations"),
+  }),
+);
 app.use(express.json({ limit: "15mb" }));
 app.use(express.urlencoded({ extended: true, limit: "15mb" }));
 app.use(cookieParser());
@@ -171,6 +177,7 @@ app.use("/blogs", blogRouter);
 app.use("/site-content", siteContentRouter);
 app.use("/payments", paymentRouter);
 app.use("/astro", astroRouter);
+app.use("/api/v1/locations", locationRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

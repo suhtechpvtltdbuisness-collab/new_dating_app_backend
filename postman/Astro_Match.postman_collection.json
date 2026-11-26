@@ -1,7 +1,7 @@
 {
   "info": {
-    "name": "Vellora \u2013 Astro Match API",
-    "description": "# Astro Match \u2014 Phase 1 APIs\n\nAstro Match compares two users' zodiac signs and returns a **compatibility score (0\u2013100%)**, both signs, strengths and challenges.\n\n## Quick start\n1. Set the `baseUrl` collection variable (local default `http://localhost:5001`; use staging for shared testing).\n2. Run **folder 0** \u2192 creates/logs in two test users and saves tokens automatically.\n3. Run any other request. Every request has **saved example responses** (open a request \u2192 *Examples*), so you can see the shape without running it.\n\n## Auth\nAll `/astro` and `/profile` routes need `Authorization: Bearer <accessToken>` (the `accessToken` from login). The collection sets it for you.\n\n## Response format\n- Success: `{ \"data\": { ... } }` (some also include `\"message\"`)\n- Error: `{ \"message\": \"human readable reason\" }` with status `400` / `401` / `404`\n\n## Endpoints\n| Method | Path | Use for |\n|---|---|---|\n| PUT | `/profile` | save `dob`, `birthTime`, `birthPlace` (existing endpoint, new fields) |\n| GET | `/astro/me` | own sign + which birth details are missing |\n| GET | `/astro/match/:userId` | **Astro Match card + details screen** |\n| GET | `/astro/compatibility?signA=&signB=` | sign-vs-sign score (no users) |\n\n## Key rules for the UI\n- **Score comes from the server only.** Never compute or adjust it in the app.\n- `band`: `excellent` \u226585 \u00b7 `strong` 70\u201384 \u00b7 `moderate` 50\u201369 \u00b7 `challenging` <50.\n- `available: false` is a normal 200 response \u2192 show an empty state, not an error.\n- `explanation` is `null` until the AI phase ships.\n- `starSign` is now set by the server from `dob`; the star-sign picker in Edit Profile can be removed or made read-only.\n- Birth time/place are private; other users' profiles never include them.\n\n## Coming next (Phase 2)\nBest Astro Matches list, Astro filter + sort in discovery, AI explanation text.",
+    "name": "Vellora – Astro Match API",
+    "description": "# Astro Match — Phase 1 APIs\n\nAstro Match compares two users' zodiac signs and returns a **compatibility score (0–100%)**, both signs, strengths and challenges.\n\n## Quick start\n1. Set the `baseUrl` collection variable (local default `http://localhost:5001`; use staging for shared testing).\n2. Run **folder 0** → creates/logs in two test users and saves tokens automatically.\n3. Run any other request. Every request has **saved example responses** (open a request → *Examples*), so you can see the shape without running it.\n\n## Auth\nAll `/astro` and `/profile` routes need `Authorization: Bearer <accessToken>` (the `accessToken` from login). The collection sets it for you.\n\n## Response format\n- Success: `{ \"data\": { ... } }` (some also include `\"message\"`)\n- Error: `{ \"message\": \"human readable reason\" }` with status `400` / `401` / `404`\n\n## Endpoints\n| Method | Path | Use for |\n|---|---|---|\n| PUT | `/profile` | save `dob`, `birthTime`, `birthPlace` (existing endpoint, new fields) |\n| GET | `/astro/me` | own sign + which birth details are missing |\n| GET | `/astro/match/:userId` | **Astro Match card + details screen** |\n| GET | `/astro/compatibility?signA=&signB=` | sign-vs-sign score (no users) |\n\n## Key rules for the UI\n- **Score comes from the server only.** Never compute or adjust it in the app.\n- `band`: `excellent` ≥85 · `strong` 70–84 · `moderate` 50–69 · `challenging` <50.\n- `available: false` is a normal 200 response → show an empty state, not an error.\n- `explanation` is `null` until the AI phase ships.\n- `starSign` is now set by the server from `dob`; the star-sign picker in Edit Profile can be removed or made read-only.\n- Birth time/place are private; other users' profiles never include them.\n\n## Coming next (Phase 2)\nBest Astro Matches list, Astro filter + sort in discovery, AI explanation text.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -39,7 +39,7 @@
   "item": [
     {
       "name": "0. Auth (get tokens)",
-      "description": "Run these first. They create (or log in) two test users \u2014 **A = Aries**, **B = Leo** \u2014 and save tokens + IDs to collection variables, so every other request works without copy-pasting.\n\nUse a **local or staging** server. Don't run Register against production.",
+      "description": "Run these first. They create (or log in) two test users — **A = Aries**, **B = Leo** — and save tokens + IDs to collection variables, so every other request works without copy-pasting.\n\nUse a **local or staging** server. Don't run Register against production.",
       "item": [
         {
           "name": "Register user A (Aries)",
@@ -61,7 +61,7 @@
                 "register"
               ]
             },
-            "description": "Existing endpoint. **Change for Astro Match:** the server now reads the sign from `dob` and stores it (`starSign` + `sunSign`).\n\n`dob` validation (new):\n- format `YYYY-MM-DD` (an ISO string with a time also works; only the date part is used)\n- not in the future, not before 1900\n- user must be **18 or older** \u2192 otherwise `400 { \"message\": \"You must be at least 18 years old\" }`\n\nTest script saves `accessToken` / `userId` to collection variables. Returns **409** if the user already exists; then just run the Login requests.",
+            "description": "Existing endpoint. **Change for Astro Match:** the server now reads the sign from `dob` and stores it (`starSign` + `sunSign`).\n\n`dob` validation (new):\n- format `YYYY-MM-DD` (an ISO string with a time also works; only the date part is used)\n- not in the future, not before 1900\n- user must be **18 or older** → otherwise `400 { \"message\": \"You must be at least 18 years old\" }`\n\nTest script saves `accessToken` / `userId` to collection variables. Returns **409** if the user already exists; then just run the Login requests.",
             "auth": {
               "type": "noauth"
             },
@@ -96,7 +96,7 @@
                     "register"
                   ]
                 },
-                "description": "Existing endpoint. **Change for Astro Match:** the server now reads the sign from `dob` and stores it (`starSign` + `sunSign`).\n\n`dob` validation (new):\n- format `YYYY-MM-DD` (an ISO string with a time also works; only the date part is used)\n- not in the future, not before 1900\n- user must be **18 or older** \u2192 otherwise `400 { \"message\": \"You must be at least 18 years old\" }`\n\nTest script saves `accessToken` / `userId` to collection variables. Returns **409** if the user already exists; then just run the Login requests.",
+                "description": "Existing endpoint. **Change for Astro Match:** the server now reads the sign from `dob` and stores it (`starSign` + `sunSign`).\n\n`dob` validation (new):\n- format `YYYY-MM-DD` (an ISO string with a time also works; only the date part is used)\n- not in the future, not before 1900\n- user must be **18 or older** → otherwise `400 { \"message\": \"You must be at least 18 years old\" }`\n\nTest script saves `accessToken` / `userId` to collection variables. Returns **409** if the user already exists; then just run the Login requests.",
                 "auth": {
                   "type": "noauth"
                 },
@@ -159,7 +159,7 @@
                 "register"
               ]
             },
-            "description": "Existing endpoint. **Change for Astro Match:** the server now reads the sign from `dob` and stores it (`starSign` + `sunSign`).\n\n`dob` validation (new):\n- format `YYYY-MM-DD` (an ISO string with a time also works; only the date part is used)\n- not in the future, not before 1900\n- user must be **18 or older** \u2192 otherwise `400 { \"message\": \"You must be at least 18 years old\" }`\n\nTest script saves `accessToken` / `userId` to collection variables. Returns **409** if the user already exists; then just run the Login requests.",
+            "description": "Existing endpoint. **Change for Astro Match:** the server now reads the sign from `dob` and stores it (`starSign` + `sunSign`).\n\n`dob` validation (new):\n- format `YYYY-MM-DD` (an ISO string with a time also works; only the date part is used)\n- not in the future, not before 1900\n- user must be **18 or older** → otherwise `400 { \"message\": \"You must be at least 18 years old\" }`\n\nTest script saves `accessToken` / `userId` to collection variables. Returns **409** if the user already exists; then just run the Login requests.",
             "auth": {
               "type": "noauth"
             },
@@ -194,7 +194,7 @@
                     "register"
                   ]
                 },
-                "description": "Existing endpoint. **Change for Astro Match:** the server now reads the sign from `dob` and stores it (`starSign` + `sunSign`).\n\n`dob` validation (new):\n- format `YYYY-MM-DD` (an ISO string with a time also works; only the date part is used)\n- not in the future, not before 1900\n- user must be **18 or older** \u2192 otherwise `400 { \"message\": \"You must be at least 18 years old\" }`\n\nTest script saves `accessToken` / `userId` to collection variables. Returns **409** if the user already exists; then just run the Login requests.",
+                "description": "Existing endpoint. **Change for Astro Match:** the server now reads the sign from `dob` and stores it (`starSign` + `sunSign`).\n\n`dob` validation (new):\n- format `YYYY-MM-DD` (an ISO string with a time also works; only the date part is used)\n- not in the future, not before 1900\n- user must be **18 or older** → otherwise `400 { \"message\": \"You must be at least 18 years old\" }`\n\nTest script saves `accessToken` / `userId` to collection variables. Returns **409** if the user already exists; then just run the Login requests.",
                 "auth": {
                   "type": "noauth"
                 },
@@ -530,7 +530,7 @@
     },
     {
       "name": "1. Birth details (PUT /profile)",
-      "description": "**Existing endpoint `PUT /profile`, new optional fields.** Send only the fields you want to change.\n\n| Field | Type | Rules |\n|---|---|---|\n| `dob` | string | `YYYY-MM-DD`, not future, after 1900, 18+. Server recalculates `starSign` + `sunSign`. |\n| `birthTime` | string \\| null | 24h `HH:mm`, e.g. `\"06:45\"`. Local time at the birth place. Sets `birthTimeKnown: true`. `null` clears it. |\n| `birthTimeKnown` | boolean | `false` clears `birthTime` (for \"I don't know my birth time\"). `true` requires `birthTime` in the same request. |\n| `birthPlace` | object \\| null | `{ name, latitude, longitude, timezone }`, all required. `timezone` is IANA (e.g. `Asia/Kolkata`); get it from your places/geocoding SDK. `null` clears it. |\n\n**Response:** the full own profile (`data`). New fields in it: `birthTime`, `birthTimeKnown`, `birthPlace`, `sunSign`.\n\n**Note:** `starSign` is now derived from `dob`. A `starSign` sent without `dob` is ignored.\n\nBirth time/place are **private**: they only appear in the user's own profile, never in other users' profiles.",
+      "description": "**Existing endpoint `PUT /profile`, new optional fields.** Send only the fields you want to change.\n\n| Field | Type | Rules |\n|---|---|---|\n| `dob` | string | `YYYY-MM-DD`, not future, after 1900, 18+. Server recalculates `starSign` + `sunSign`. |\n| `birthTime` | string \\| null | 24h `HH:mm`, e.g. `\"06:45\"`. Local time at the birth place. Sets `birthTimeKnown: true`. `null` clears it. |\n| `birthTimeKnown` | boolean | `false` clears `birthTime` (for \"I don't know my birth time\"). `true` requires `birthTime` in the same request. |\n| `birthPlace` | object \\| null | `{ city, state, country, formattedAddress, latitude, longitude, timezone }`. `city`, `country`, `latitude`, `longitude`, `timezone` (IANA, e.g. `Asia/Kolkata`) are required; `state` is optional and `formattedAddress` is built from city, state, country if omitted. Use the `birthPlace` object returned by `/api/v1/locations/search`. The old `{ name, latitude, longitude, timezone }` is still accepted and converted. `null` clears it. |\n\n**Response:** the full own profile (`data`). New fields in it: `birthTime`, `birthTimeKnown`, `birthPlace`, `sunSign`.\n\n**Note:** `starSign` is now derived from `dob`. A `starSign` sent without `dob` is ignored.\n\nBirth time/place are **private**: they only appear in the user's own profile, never in other users' profiles.",
       "item": [
         {
           "name": "Set birth time + birth place",
@@ -551,7 +551,7 @@
                 "profile"
               ]
             },
-            "description": "**Existing endpoint `PUT /profile`, new optional fields.** Send only the fields you want to change.\n\n| Field | Type | Rules |\n|---|---|---|\n| `dob` | string | `YYYY-MM-DD`, not future, after 1900, 18+. Server recalculates `starSign` + `sunSign`. |\n| `birthTime` | string \\| null | 24h `HH:mm`, e.g. `\"06:45\"`. Local time at the birth place. Sets `birthTimeKnown: true`. `null` clears it. |\n| `birthTimeKnown` | boolean | `false` clears `birthTime` (for \"I don't know my birth time\"). `true` requires `birthTime` in the same request. |\n| `birthPlace` | object \\| null | `{ name, latitude, longitude, timezone }`, all required. `timezone` is IANA (e.g. `Asia/Kolkata`); get it from your places/geocoding SDK. `null` clears it. |\n\n**Response:** the full own profile (`data`). New fields in it: `birthTime`, `birthTimeKnown`, `birthPlace`, `sunSign`.\n\n**Note:** `starSign` is now derived from `dob`. A `starSign` sent without `dob` is ignored.\n\nBirth time/place are **private**: they only appear in the user's own profile, never in other users' profiles.",
+            "description": "**Existing endpoint `PUT /profile`, new optional fields.** Send only the fields you want to change.\n\n| Field | Type | Rules |\n|---|---|---|\n| `dob` | string | `YYYY-MM-DD`, not future, after 1900, 18+. Server recalculates `starSign` + `sunSign`. |\n| `birthTime` | string \\| null | 24h `HH:mm`, e.g. `\"06:45\"`. Local time at the birth place. Sets `birthTimeKnown: true`. `null` clears it. |\n| `birthTimeKnown` | boolean | `false` clears `birthTime` (for \"I don't know my birth time\"). `true` requires `birthTime` in the same request. |\n| `birthPlace` | object \\| null | `{ city, state, country, formattedAddress, latitude, longitude, timezone }`. `city`, `country`, `latitude`, `longitude`, `timezone` (IANA, e.g. `Asia/Kolkata`) are required; `state` is optional and `formattedAddress` is built from city, state, country if omitted. Use the `birthPlace` object returned by `/api/v1/locations/search`. The old `{ name, latitude, longitude, timezone }` is still accepted and converted. `null` clears it. |\n\n**Response:** the full own profile (`data`). New fields in it: `birthTime`, `birthTimeKnown`, `birthPlace`, `sunSign`.\n\n**Note:** `starSign` is now derived from `dob`. A `starSign` sent without `dob` is ignored.\n\nBirth time/place are **private**: they only appear in the user's own profile, never in other users' profiles.",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -564,7 +564,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"birthTime\": \"06:45\",\n  \"birthPlace\": {\n    \"name\": \"Mumbai, Maharashtra, India\",\n    \"latitude\": 19.076,\n    \"longitude\": 72.8777,\n    \"timezone\": \"Asia/Kolkata\"\n  }\n}",
+              "raw": "{\n  \"birthTime\": \"06:45\",\n  \"birthPlace\": {\n    \"city\": \"Mumbai\",\n    \"state\": \"Maharashtra\",\n    \"country\": \"India\",\n    \"formattedAddress\": \"Mumbai, Maharashtra, India\",\n    \"latitude\": 19.076,\n    \"longitude\": 72.8777,\n    \"timezone\": \"Asia/Kolkata\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -592,7 +592,7 @@
                     "profile"
                   ]
                 },
-                "description": "**Existing endpoint `PUT /profile`, new optional fields.** Send only the fields you want to change.\n\n| Field | Type | Rules |\n|---|---|---|\n| `dob` | string | `YYYY-MM-DD`, not future, after 1900, 18+. Server recalculates `starSign` + `sunSign`. |\n| `birthTime` | string \\| null | 24h `HH:mm`, e.g. `\"06:45\"`. Local time at the birth place. Sets `birthTimeKnown: true`. `null` clears it. |\n| `birthTimeKnown` | boolean | `false` clears `birthTime` (for \"I don't know my birth time\"). `true` requires `birthTime` in the same request. |\n| `birthPlace` | object \\| null | `{ name, latitude, longitude, timezone }`, all required. `timezone` is IANA (e.g. `Asia/Kolkata`); get it from your places/geocoding SDK. `null` clears it. |\n\n**Response:** the full own profile (`data`). New fields in it: `birthTime`, `birthTimeKnown`, `birthPlace`, `sunSign`.\n\n**Note:** `starSign` is now derived from `dob`. A `starSign` sent without `dob` is ignored.\n\nBirth time/place are **private**: they only appear in the user's own profile, never in other users' profiles.",
+                "description": "**Existing endpoint `PUT /profile`, new optional fields.** Send only the fields you want to change.\n\n| Field | Type | Rules |\n|---|---|---|\n| `dob` | string | `YYYY-MM-DD`, not future, after 1900, 18+. Server recalculates `starSign` + `sunSign`. |\n| `birthTime` | string \\| null | 24h `HH:mm`, e.g. `\"06:45\"`. Local time at the birth place. Sets `birthTimeKnown: true`. `null` clears it. |\n| `birthTimeKnown` | boolean | `false` clears `birthTime` (for \"I don't know my birth time\"). `true` requires `birthTime` in the same request. |\n| `birthPlace` | object \\| null | `{ city, state, country, formattedAddress, latitude, longitude, timezone }`. `city`, `country`, `latitude`, `longitude`, `timezone` (IANA, e.g. `Asia/Kolkata`) are required; `state` is optional and `formattedAddress` is built from city, state, country if omitted. Use the `birthPlace` object returned by `/api/v1/locations/search`. The old `{ name, latitude, longitude, timezone }` is still accepted and converted. `null` clears it. |\n\n**Response:** the full own profile (`data`). New fields in it: `birthTime`, `birthTimeKnown`, `birthPlace`, `sunSign`.\n\n**Note:** `starSign` is now derived from `dob`. A `starSign` sent without `dob` is ignored.\n\nBirth time/place are **private**: they only appear in the user's own profile, never in other users' profiles.",
                 "auth": {
                   "type": "bearer",
                   "bearer": [
@@ -605,7 +605,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"birthTime\": \"06:45\",\n  \"birthPlace\": {\n    \"name\": \"Mumbai, Maharashtra, India\",\n    \"latitude\": 19.076,\n    \"longitude\": 72.8777,\n    \"timezone\": \"Asia/Kolkata\"\n  }\n}",
+                  "raw": "{\n  \"birthTime\": \"06:45\",\n  \"birthPlace\": {\n    \"city\": \"Mumbai\",\n    \"state\": \"Maharashtra\",\n    \"country\": \"India\",\n    \"formattedAddress\": \"Mumbai, Maharashtra, India\",\n    \"latitude\": 19.076,\n    \"longitude\": 72.8777,\n    \"timezone\": \"Asia/Kolkata\"\n  }\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -622,7 +622,7 @@
                   "value": "application/json; charset=utf-8"
                 }
               ],
-              "body": "{\n  \"message\": \"Profile updated\",\n  \"data\": {\n    \"id\": \"6afff90303cbde5fee36377f\",\n    \"_id\": \"6afff90303cbde5fee36377f\",\n    \"publicUserId\": \"USR-00001\",\n    \"email\": \"aarav.astro@example.com\",\n    \"name\": \"Aarav Astro\",\n    \"phoneNumber\": \"+919000000101\",\n    \"dob\": \"1995-04-10T00:00:00.000Z\",\n    \"dateOfBirth\": \"1995-04-10T00:00:00.000Z\",\n    \"gender\": \"male\",\n    \"interestedIn\": \"female\",\n    \"profile\": \"Astro Match test user A\",\n    \"photos\": [],\n    \"photoUrls\": [],\n    \"bio\": \"Astro Match test user A\",\n    \"interests\": [],\n    \"hometown\": \"\",\n    \"work\": \"\",\n    \"education\": \"\",\n    \"educationLevel\": \"\",\n    \"height\": \"\",\n    \"exercise\": \"\",\n    \"starSign\": \"Aries\",\n    \"birthTime\": \"06:45\",\n    \"birthTimeKnown\": true,\n    \"birthPlace\": {\n      \"name\": \"Mumbai, Maharashtra, India\",\n      \"latitude\": 19.076,\n      \"longitude\": 72.8777,\n      \"timezone\": \"Asia/Kolkata\"\n    },\n    \"sunSign\": \"aries\",\n    \"drinking\": \"\",\n    \"smoking\": \"\",\n    \"lookingFor\": \"\",\n    \"kids\": \"\",\n    \"haveKids\": \"\",\n    \"religion\": \"\",\n    \"politics\": \"\",\n    \"pronouns\": \"\",\n    \"languages\": [],\n    \"courses\": [],\n    \"qualities\": [],\n    \"openingMoves\": [],\n    \"relationshipStatus\": \"single\",\n    \"location\": {\n      \"type\": \"Point\",\n      \"coordinates\": [\n        72.8777,\n        19.076\n      ]\n    },\n    \"isVerified\": false,\n    \"selfieVerification\": {\n      \"status\": \"not_started\",\n      \"score\": null,\n      \"threshold\": null,\n      \"reason\": \"\",\n      \"verifiedAt\": null,\n      \"lastAttemptAt\": null\n    },\n    \"isOnline\": true,\n    \"lastActive\": \"2026-11-20T07:38:43.217Z\",\n    \"createdAt\": \"2026-11-20T07:38:43.042Z\",\n    \"active\": true,\n    \"isHidden\": false,\n    \"isIncognito\": false\n  }\n}"
+              "body": "{\n  \"message\": \"Profile updated\",\n  \"data\": {\n    \"id\": \"6afff90303cbde5fee36377f\",\n    \"_id\": \"6afff90303cbde5fee36377f\",\n    \"publicUserId\": \"USR-00001\",\n    \"email\": \"aarav.astro@example.com\",\n    \"name\": \"Aarav Astro\",\n    \"phoneNumber\": \"+919000000101\",\n    \"dob\": \"1995-04-10T00:00:00.000Z\",\n    \"dateOfBirth\": \"1995-04-10T00:00:00.000Z\",\n    \"gender\": \"male\",\n    \"interestedIn\": \"female\",\n    \"profile\": \"Astro Match test user A\",\n    \"photos\": [],\n    \"photoUrls\": [],\n    \"bio\": \"Astro Match test user A\",\n    \"interests\": [],\n    \"hometown\": \"\",\n    \"work\": \"\",\n    \"education\": \"\",\n    \"educationLevel\": \"\",\n    \"height\": \"\",\n    \"exercise\": \"\",\n    \"starSign\": \"Aries\",\n    \"birthTime\": \"06:45\",\n    \"birthTimeKnown\": true,\n    \"birthPlace\": {\n      \"city\": \"Mumbai\",\n      \"state\": \"Maharashtra\",\n      \"country\": \"India\",\n      \"formattedAddress\": \"Mumbai, Maharashtra, India\",\n      \"latitude\": 19.076,\n      \"longitude\": 72.8777,\n      \"timezone\": \"Asia/Kolkata\"\n    },\n    \"sunSign\": \"aries\",\n    \"drinking\": \"\",\n    \"smoking\": \"\",\n    \"lookingFor\": \"\",\n    \"kids\": \"\",\n    \"haveKids\": \"\",\n    \"religion\": \"\",\n    \"politics\": \"\",\n    \"pronouns\": \"\",\n    \"languages\": [],\n    \"courses\": [],\n    \"qualities\": [],\n    \"openingMoves\": [],\n    \"relationshipStatus\": \"single\",\n    \"location\": {\n      \"type\": \"Point\",\n      \"coordinates\": [\n        72.8777,\n        19.076\n      ]\n    },\n    \"isVerified\": false,\n    \"selfieVerification\": {\n      \"status\": \"not_started\",\n      \"score\": null,\n      \"threshold\": null,\n      \"reason\": \"\",\n      \"verifiedAt\": null,\n      \"lastAttemptAt\": null\n    },\n    \"isOnline\": true,\n    \"lastActive\": \"2026-11-20T07:38:43.217Z\",\n    \"createdAt\": \"2026-11-20T07:38:43.042Z\",\n    \"active\": true,\n    \"isHidden\": false,\n    \"isIncognito\": false\n  }\n}"
             }
           ],
           "event": [
@@ -730,7 +730,7 @@
                   "value": "application/json; charset=utf-8"
                 }
               ],
-              "body": "{\n  \"message\": \"Profile updated\",\n  \"data\": {\n    \"id\": \"6afff90303cbde5fee36377f\",\n    \"_id\": \"6afff90303cbde5fee36377f\",\n    \"publicUserId\": \"USR-00001\",\n    \"email\": \"aarav.astro@example.com\",\n    \"name\": \"Aarav Astro\",\n    \"phoneNumber\": \"+919000000101\",\n    \"dob\": \"1995-04-10T00:00:00.000Z\",\n    \"dateOfBirth\": \"1995-04-10T00:00:00.000Z\",\n    \"gender\": \"male\",\n    \"interestedIn\": \"female\",\n    \"profile\": \"Astro Match test user A\",\n    \"photos\": [],\n    \"photoUrls\": [],\n    \"bio\": \"Astro Match test user A\",\n    \"interests\": [],\n    \"hometown\": \"\",\n    \"work\": \"\",\n    \"education\": \"\",\n    \"educationLevel\": \"\",\n    \"height\": \"\",\n    \"exercise\": \"\",\n    \"starSign\": \"Aries\",\n    \"birthTime\": \"06:45\",\n    \"birthTimeKnown\": true,\n    \"birthPlace\": {\n      \"name\": \"Mumbai, Maharashtra, India\",\n      \"latitude\": 19.076,\n      \"longitude\": 72.8777,\n      \"timezone\": \"Asia/Kolkata\"\n    },\n    \"sunSign\": \"aries\",\n    \"drinking\": \"\",\n    \"smoking\": \"\",\n    \"lookingFor\": \"\",\n    \"kids\": \"\",\n    \"haveKids\": \"\",\n    \"religion\": \"\",\n    \"politics\": \"\",\n    \"pronouns\": \"\",\n    \"languages\": [],\n    \"courses\": [],\n    \"qualities\": [],\n    \"openingMoves\": [],\n    \"relationshipStatus\": \"single\",\n    \"location\": {\n      \"type\": \"Point\",\n      \"coordinates\": [\n        72.8777,\n        19.076\n      ]\n    },\n    \"isVerified\": false,\n    \"selfieVerification\": {\n      \"status\": \"not_started\",\n      \"score\": null,\n      \"threshold\": null,\n      \"reason\": \"\",\n      \"verifiedAt\": null,\n      \"lastAttemptAt\": null\n    },\n    \"isOnline\": true,\n    \"lastActive\": \"2026-11-20T07:38:43.220Z\",\n    \"createdAt\": \"2026-11-20T07:38:43.042Z\",\n    \"active\": true,\n    \"isHidden\": false,\n    \"isIncognito\": false\n  }\n}"
+              "body": "{\n  \"message\": \"Profile updated\",\n  \"data\": {\n    \"id\": \"6afff90303cbde5fee36377f\",\n    \"_id\": \"6afff90303cbde5fee36377f\",\n    \"publicUserId\": \"USR-00001\",\n    \"email\": \"aarav.astro@example.com\",\n    \"name\": \"Aarav Astro\",\n    \"phoneNumber\": \"+919000000101\",\n    \"dob\": \"1995-04-10T00:00:00.000Z\",\n    \"dateOfBirth\": \"1995-04-10T00:00:00.000Z\",\n    \"gender\": \"male\",\n    \"interestedIn\": \"female\",\n    \"profile\": \"Astro Match test user A\",\n    \"photos\": [],\n    \"photoUrls\": [],\n    \"bio\": \"Astro Match test user A\",\n    \"interests\": [],\n    \"hometown\": \"\",\n    \"work\": \"\",\n    \"education\": \"\",\n    \"educationLevel\": \"\",\n    \"height\": \"\",\n    \"exercise\": \"\",\n    \"starSign\": \"Aries\",\n    \"birthTime\": \"06:45\",\n    \"birthTimeKnown\": true,\n    \"birthPlace\": {\n      \"city\": \"Mumbai\",\n      \"state\": \"Maharashtra\",\n      \"country\": \"India\",\n      \"formattedAddress\": \"Mumbai, Maharashtra, India\",\n      \"latitude\": 19.076,\n      \"longitude\": 72.8777,\n      \"timezone\": \"Asia/Kolkata\"\n    },\n    \"sunSign\": \"aries\",\n    \"drinking\": \"\",\n    \"smoking\": \"\",\n    \"lookingFor\": \"\",\n    \"kids\": \"\",\n    \"haveKids\": \"\",\n    \"religion\": \"\",\n    \"politics\": \"\",\n    \"pronouns\": \"\",\n    \"languages\": [],\n    \"courses\": [],\n    \"qualities\": [],\n    \"openingMoves\": [],\n    \"relationshipStatus\": \"single\",\n    \"location\": {\n      \"type\": \"Point\",\n      \"coordinates\": [\n        72.8777,\n        19.076\n      ]\n    },\n    \"isVerified\": false,\n    \"selfieVerification\": {\n      \"status\": \"not_started\",\n      \"score\": null,\n      \"threshold\": null,\n      \"reason\": \"\",\n      \"verifiedAt\": null,\n      \"lastAttemptAt\": null\n    },\n    \"isOnline\": true,\n    \"lastActive\": \"2026-11-20T07:38:43.220Z\",\n    \"createdAt\": \"2026-11-20T07:38:43.042Z\",\n    \"active\": true,\n    \"isHidden\": false,\n    \"isIncognito\": false\n  }\n}"
             }
           ],
           "event": [
@@ -838,7 +838,7 @@
                   "value": "application/json; charset=utf-8"
                 }
               ],
-              "body": "{\n  \"message\": \"Profile updated\",\n  \"data\": {\n    \"id\": \"6afff90303cbde5fee36377f\",\n    \"_id\": \"6afff90303cbde5fee36377f\",\n    \"publicUserId\": \"USR-00001\",\n    \"email\": \"aarav.astro@example.com\",\n    \"name\": \"Aarav Astro\",\n    \"phoneNumber\": \"+919000000101\",\n    \"dob\": \"1995-04-10T00:00:00.000Z\",\n    \"dateOfBirth\": \"1995-04-10T00:00:00.000Z\",\n    \"gender\": \"male\",\n    \"interestedIn\": \"female\",\n    \"profile\": \"Astro Match test user A\",\n    \"photos\": [],\n    \"photoUrls\": [],\n    \"bio\": \"Astro Match test user A\",\n    \"interests\": [],\n    \"hometown\": \"\",\n    \"work\": \"\",\n    \"education\": \"\",\n    \"educationLevel\": \"\",\n    \"height\": \"\",\n    \"exercise\": \"\",\n    \"starSign\": \"Aries\",\n    \"birthTime\": null,\n    \"birthTimeKnown\": false,\n    \"birthPlace\": {\n      \"name\": \"Mumbai, Maharashtra, India\",\n      \"latitude\": 19.076,\n      \"longitude\": 72.8777,\n      \"timezone\": \"Asia/Kolkata\"\n    },\n    \"sunSign\": \"aries\",\n    \"drinking\": \"\",\n    \"smoking\": \"\",\n    \"lookingFor\": \"\",\n    \"kids\": \"\",\n    \"haveKids\": \"\",\n    \"religion\": \"\",\n    \"politics\": \"\",\n    \"pronouns\": \"\",\n    \"languages\": [],\n    \"courses\": [],\n    \"qualities\": [],\n    \"openingMoves\": [],\n    \"relationshipStatus\": \"single\",\n    \"location\": {\n      \"type\": \"Point\",\n      \"coordinates\": [\n        72.8777,\n        19.076\n      ]\n    },\n    \"isVerified\": false,\n    \"selfieVerification\": {\n      \"status\": \"not_started\",\n      \"score\": null,\n      \"threshold\": null,\n      \"reason\": \"\",\n      \"verifiedAt\": null,\n      \"lastAttemptAt\": null\n    },\n    \"isOnline\": true,\n    \"lastActive\": \"2026-11-20T07:38:43.222Z\",\n    \"createdAt\": \"2026-11-20T07:38:43.042Z\",\n    \"active\": true,\n    \"isHidden\": false,\n    \"isIncognito\": false\n  }\n}"
+              "body": "{\n  \"message\": \"Profile updated\",\n  \"data\": {\n    \"id\": \"6afff90303cbde5fee36377f\",\n    \"_id\": \"6afff90303cbde5fee36377f\",\n    \"publicUserId\": \"USR-00001\",\n    \"email\": \"aarav.astro@example.com\",\n    \"name\": \"Aarav Astro\",\n    \"phoneNumber\": \"+919000000101\",\n    \"dob\": \"1995-04-10T00:00:00.000Z\",\n    \"dateOfBirth\": \"1995-04-10T00:00:00.000Z\",\n    \"gender\": \"male\",\n    \"interestedIn\": \"female\",\n    \"profile\": \"Astro Match test user A\",\n    \"photos\": [],\n    \"photoUrls\": [],\n    \"bio\": \"Astro Match test user A\",\n    \"interests\": [],\n    \"hometown\": \"\",\n    \"work\": \"\",\n    \"education\": \"\",\n    \"educationLevel\": \"\",\n    \"height\": \"\",\n    \"exercise\": \"\",\n    \"starSign\": \"Aries\",\n    \"birthTime\": null,\n    \"birthTimeKnown\": false,\n    \"birthPlace\": {\n      \"city\": \"Mumbai\",\n      \"state\": \"Maharashtra\",\n      \"country\": \"India\",\n      \"formattedAddress\": \"Mumbai, Maharashtra, India\",\n      \"latitude\": 19.076,\n      \"longitude\": 72.8777,\n      \"timezone\": \"Asia/Kolkata\"\n    },\n    \"sunSign\": \"aries\",\n    \"drinking\": \"\",\n    \"smoking\": \"\",\n    \"lookingFor\": \"\",\n    \"kids\": \"\",\n    \"haveKids\": \"\",\n    \"religion\": \"\",\n    \"politics\": \"\",\n    \"pronouns\": \"\",\n    \"languages\": [],\n    \"courses\": [],\n    \"qualities\": [],\n    \"openingMoves\": [],\n    \"relationshipStatus\": \"single\",\n    \"location\": {\n      \"type\": \"Point\",\n      \"coordinates\": [\n        72.8777,\n        19.076\n      ]\n    },\n    \"isVerified\": false,\n    \"selfieVerification\": {\n      \"status\": \"not_started\",\n      \"score\": null,\n      \"threshold\": null,\n      \"reason\": \"\",\n      \"verifiedAt\": null,\n      \"lastAttemptAt\": null\n    },\n    \"isOnline\": true,\n    \"lastActive\": \"2026-11-20T07:38:43.222Z\",\n    \"createdAt\": \"2026-11-20T07:38:43.042Z\",\n    \"active\": true,\n    \"isHidden\": false,\n    \"isIncognito\": false\n  }\n}"
             }
           ],
           "event": [
@@ -944,7 +944,7 @@
                   "value": "application/json; charset=utf-8"
                 }
               ],
-              "body": "{\n  \"message\": \"Profile updated\",\n  \"data\": {\n    \"id\": \"6afff90303cbde5fee36377f\",\n    \"_id\": \"6afff90303cbde5fee36377f\",\n    \"publicUserId\": \"USR-00001\",\n    \"email\": \"aarav.astro@example.com\",\n    \"name\": \"Aarav Astro\",\n    \"phoneNumber\": \"+919000000101\",\n    \"dob\": \"1995-04-10T00:00:00.000Z\",\n    \"dateOfBirth\": \"1995-04-10T00:00:00.000Z\",\n    \"gender\": \"male\",\n    \"interestedIn\": \"female\",\n    \"profile\": \"Astro Match test user A\",\n    \"photos\": [],\n    \"photoUrls\": [],\n    \"bio\": \"Astro Match test user A\",\n    \"interests\": [],\n    \"hometown\": \"\",\n    \"work\": \"\",\n    \"education\": \"\",\n    \"educationLevel\": \"\",\n    \"height\": \"\",\n    \"exercise\": \"\",\n    \"starSign\": \"Aries\",\n    \"birthTime\": \"06:45\",\n    \"birthTimeKnown\": true,\n    \"birthPlace\": {\n      \"name\": \"Mumbai, Maharashtra, India\",\n      \"latitude\": 19.076,\n      \"longitude\": 72.8777,\n      \"timezone\": \"Asia/Kolkata\"\n    },\n    \"sunSign\": \"aries\",\n    \"drinking\": \"\",\n    \"smoking\": \"\",\n    \"lookingFor\": \"\",\n    \"kids\": \"\",\n    \"haveKids\": \"\",\n    \"religion\": \"\",\n    \"politics\": \"\",\n    \"pronouns\": \"\",\n    \"languages\": [],\n    \"courses\": [],\n    \"qualities\": [],\n    \"openingMoves\": [],\n    \"relationshipStatus\": \"single\",\n    \"location\": {\n      \"type\": \"Point\",\n      \"coordinates\": [\n        72.8777,\n        19.076\n      ]\n    },\n    \"isVerified\": false,\n    \"selfieVerification\": {\n      \"status\": \"not_started\",\n      \"score\": null,\n      \"threshold\": null,\n      \"reason\": \"\",\n      \"verifiedAt\": null,\n      \"lastAttemptAt\": null\n    },\n    \"isOnline\": true,\n    \"lastActive\": \"2026-11-20T07:38:43.223Z\",\n    \"createdAt\": \"2026-11-20T07:38:43.042Z\",\n    \"active\": true,\n    \"isHidden\": false,\n    \"isIncognito\": false\n  }\n}"
+              "body": "{\n  \"message\": \"Profile updated\",\n  \"data\": {\n    \"id\": \"6afff90303cbde5fee36377f\",\n    \"_id\": \"6afff90303cbde5fee36377f\",\n    \"publicUserId\": \"USR-00001\",\n    \"email\": \"aarav.astro@example.com\",\n    \"name\": \"Aarav Astro\",\n    \"phoneNumber\": \"+919000000101\",\n    \"dob\": \"1995-04-10T00:00:00.000Z\",\n    \"dateOfBirth\": \"1995-04-10T00:00:00.000Z\",\n    \"gender\": \"male\",\n    \"interestedIn\": \"female\",\n    \"profile\": \"Astro Match test user A\",\n    \"photos\": [],\n    \"photoUrls\": [],\n    \"bio\": \"Astro Match test user A\",\n    \"interests\": [],\n    \"hometown\": \"\",\n    \"work\": \"\",\n    \"education\": \"\",\n    \"educationLevel\": \"\",\n    \"height\": \"\",\n    \"exercise\": \"\",\n    \"starSign\": \"Aries\",\n    \"birthTime\": \"06:45\",\n    \"birthTimeKnown\": true,\n    \"birthPlace\": {\n      \"city\": \"Mumbai\",\n      \"state\": \"Maharashtra\",\n      \"country\": \"India\",\n      \"formattedAddress\": \"Mumbai, Maharashtra, India\",\n      \"latitude\": 19.076,\n      \"longitude\": 72.8777,\n      \"timezone\": \"Asia/Kolkata\"\n    },\n    \"sunSign\": \"aries\",\n    \"drinking\": \"\",\n    \"smoking\": \"\",\n    \"lookingFor\": \"\",\n    \"kids\": \"\",\n    \"haveKids\": \"\",\n    \"religion\": \"\",\n    \"politics\": \"\",\n    \"pronouns\": \"\",\n    \"languages\": [],\n    \"courses\": [],\n    \"qualities\": [],\n    \"openingMoves\": [],\n    \"relationshipStatus\": \"single\",\n    \"location\": {\n      \"type\": \"Point\",\n      \"coordinates\": [\n        72.8777,\n        19.076\n      ]\n    },\n    \"isVerified\": false,\n    \"selfieVerification\": {\n      \"status\": \"not_started\",\n      \"score\": null,\n      \"threshold\": null,\n      \"reason\": \"\",\n      \"verifiedAt\": null,\n      \"lastAttemptAt\": null\n    },\n    \"isOnline\": true,\n    \"lastActive\": \"2026-11-20T07:38:43.223Z\",\n    \"createdAt\": \"2026-11-20T07:38:43.042Z\",\n    \"active\": true,\n    \"isHidden\": false,\n    \"isIncognito\": false\n  }\n}"
             }
           ],
           "event": [
@@ -1097,7 +1097,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"birthPlace\": {\n    \"name\": \"Mumbai, Maharashtra, India\",\n    \"latitude\": 19.076,\n    \"longitude\": 72.8777,\n    \"timezone\": \"Asia/Kolkata\"\n  }\n}",
+              "raw": "{\n  \"birthPlace\": {\n    \"city\": \"Mumbai\",\n    \"state\": \"Maharashtra\",\n    \"country\": \"India\",\n    \"formattedAddress\": \"Mumbai, Maharashtra, India\",\n    \"latitude\": 19.076,\n    \"longitude\": 72.8777,\n    \"timezone\": \"Asia/Kolkata\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1138,7 +1138,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"birthPlace\": {\n    \"name\": \"Mumbai, Maharashtra, India\",\n    \"latitude\": 19.076,\n    \"longitude\": 72.8777,\n    \"timezone\": \"Asia/Kolkata\"\n  }\n}",
+                  "raw": "{\n  \"birthPlace\": {\n    \"city\": \"Mumbai\",\n    \"state\": \"Maharashtra\",\n    \"country\": \"India\",\n    \"formattedAddress\": \"Mumbai, Maharashtra, India\",\n    \"latitude\": 19.076,\n    \"longitude\": 72.8777,\n    \"timezone\": \"Asia/Kolkata\"\n  }\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1155,7 +1155,7 @@
                   "value": "application/json; charset=utf-8"
                 }
               ],
-              "body": "{\n  \"message\": \"Profile updated\",\n  \"data\": {\n    \"id\": \"6afff90303cbde5fee36377f\",\n    \"_id\": \"6afff90303cbde5fee36377f\",\n    \"publicUserId\": \"USR-00001\",\n    \"email\": \"aarav.astro@example.com\",\n    \"name\": \"Aarav Astro\",\n    \"phoneNumber\": \"+919000000101\",\n    \"dob\": \"1995-04-10T00:00:00.000Z\",\n    \"dateOfBirth\": \"1995-04-10T00:00:00.000Z\",\n    \"gender\": \"male\",\n    \"interestedIn\": \"female\",\n    \"profile\": \"Astro Match test user A\",\n    \"photos\": [],\n    \"photoUrls\": [],\n    \"bio\": \"Astro Match test user A\",\n    \"interests\": [],\n    \"hometown\": \"\",\n    \"work\": \"\",\n    \"education\": \"\",\n    \"educationLevel\": \"\",\n    \"height\": \"\",\n    \"exercise\": \"\",\n    \"starSign\": \"Aries\",\n    \"birthTime\": \"06:45\",\n    \"birthTimeKnown\": true,\n    \"birthPlace\": {\n      \"name\": \"Mumbai, Maharashtra, India\",\n      \"latitude\": 19.076,\n      \"longitude\": 72.8777,\n      \"timezone\": \"Asia/Kolkata\"\n    },\n    \"sunSign\": \"aries\",\n    \"drinking\": \"\",\n    \"smoking\": \"\",\n    \"lookingFor\": \"\",\n    \"kids\": \"\",\n    \"haveKids\": \"\",\n    \"religion\": \"\",\n    \"politics\": \"\",\n    \"pronouns\": \"\",\n    \"languages\": [],\n    \"courses\": [],\n    \"qualities\": [],\n    \"openingMoves\": [],\n    \"relationshipStatus\": \"single\",\n    \"location\": {\n      \"type\": \"Point\",\n      \"coordinates\": [\n        72.8777,\n        19.076\n      ]\n    },\n    \"isVerified\": false,\n    \"selfieVerification\": {\n      \"status\": \"not_started\",\n      \"score\": null,\n      \"threshold\": null,\n      \"reason\": \"\",\n      \"verifiedAt\": null,\n      \"lastAttemptAt\": null\n    },\n    \"isOnline\": true,\n    \"lastActive\": \"2026-11-20T07:38:43.226Z\",\n    \"createdAt\": \"2026-11-20T07:38:43.042Z\",\n    \"active\": true,\n    \"isHidden\": false,\n    \"isIncognito\": false\n  }\n}"
+              "body": "{\n  \"message\": \"Profile updated\",\n  \"data\": {\n    \"id\": \"6afff90303cbde5fee36377f\",\n    \"_id\": \"6afff90303cbde5fee36377f\",\n    \"publicUserId\": \"USR-00001\",\n    \"email\": \"aarav.astro@example.com\",\n    \"name\": \"Aarav Astro\",\n    \"phoneNumber\": \"+919000000101\",\n    \"dob\": \"1995-04-10T00:00:00.000Z\",\n    \"dateOfBirth\": \"1995-04-10T00:00:00.000Z\",\n    \"gender\": \"male\",\n    \"interestedIn\": \"female\",\n    \"profile\": \"Astro Match test user A\",\n    \"photos\": [],\n    \"photoUrls\": [],\n    \"bio\": \"Astro Match test user A\",\n    \"interests\": [],\n    \"hometown\": \"\",\n    \"work\": \"\",\n    \"education\": \"\",\n    \"educationLevel\": \"\",\n    \"height\": \"\",\n    \"exercise\": \"\",\n    \"starSign\": \"Aries\",\n    \"birthTime\": \"06:45\",\n    \"birthTimeKnown\": true,\n    \"birthPlace\": {\n      \"city\": \"Mumbai\",\n      \"state\": \"Maharashtra\",\n      \"country\": \"India\",\n      \"formattedAddress\": \"Mumbai, Maharashtra, India\",\n      \"latitude\": 19.076,\n      \"longitude\": 72.8777,\n      \"timezone\": \"Asia/Kolkata\"\n    },\n    \"sunSign\": \"aries\",\n    \"drinking\": \"\",\n    \"smoking\": \"\",\n    \"lookingFor\": \"\",\n    \"kids\": \"\",\n    \"haveKids\": \"\",\n    \"religion\": \"\",\n    \"politics\": \"\",\n    \"pronouns\": \"\",\n    \"languages\": [],\n    \"courses\": [],\n    \"qualities\": [],\n    \"openingMoves\": [],\n    \"relationshipStatus\": \"single\",\n    \"location\": {\n      \"type\": \"Point\",\n      \"coordinates\": [\n        72.8777,\n        19.076\n      ]\n    },\n    \"isVerified\": false,\n    \"selfieVerification\": {\n      \"status\": \"not_started\",\n      \"score\": null,\n      \"threshold\": null,\n      \"reason\": \"\",\n      \"verifiedAt\": null,\n      \"lastAttemptAt\": null\n    },\n    \"isOnline\": true,\n    \"lastActive\": \"2026-11-20T07:38:43.226Z\",\n    \"createdAt\": \"2026-11-20T07:38:43.042Z\",\n    \"active\": true,\n    \"isHidden\": false,\n    \"isIncognito\": false\n  }\n}"
             }
           ],
           "event": [
@@ -1412,7 +1412,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"birthPlace\": {\n    \"name\": \"Mumbai, Maharashtra, India\",\n    \"latitude\": 19.076,\n    \"longitude\": 72.8777,\n    \"timezone\": \"Mars/Base\"\n  }\n}",
+              "raw": "{\n  \"birthPlace\": {\n    \"city\": \"Mumbai\",\n    \"state\": \"Maharashtra\",\n    \"country\": \"India\",\n    \"formattedAddress\": \"Mumbai, Maharashtra, India\",\n    \"latitude\": 19.076,\n    \"longitude\": 72.8777,\n    \"timezone\": \"Mars/Base\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1453,7 +1453,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"birthPlace\": {\n    \"name\": \"Mumbai, Maharashtra, India\",\n    \"latitude\": 19.076,\n    \"longitude\": 72.8777,\n    \"timezone\": \"Mars/Base\"\n  }\n}",
+                  "raw": "{\n  \"birthPlace\": {\n    \"city\": \"Mumbai\",\n    \"state\": \"Maharashtra\",\n    \"country\": \"India\",\n    \"formattedAddress\": \"Mumbai, Maharashtra, India\",\n    \"latitude\": 19.076,\n    \"longitude\": 72.8777,\n    \"timezone\": \"Mars/Base\"\n  }\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1517,7 +1517,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"birthPlace\": {\n    \"name\": \"Mumbai, Maharashtra, India\",\n    \"latitude\": 95,\n    \"longitude\": 72.8777,\n    \"timezone\": \"Asia/Kolkata\"\n  }\n}",
+              "raw": "{\n  \"birthPlace\": {\n    \"city\": \"Mumbai\",\n    \"state\": \"Maharashtra\",\n    \"country\": \"India\",\n    \"formattedAddress\": \"Mumbai, Maharashtra, India\",\n    \"latitude\": 95,\n    \"longitude\": 72.8777,\n    \"timezone\": \"Asia/Kolkata\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1558,7 +1558,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"birthPlace\": {\n    \"name\": \"Mumbai, Maharashtra, India\",\n    \"latitude\": 95,\n    \"longitude\": 72.8777,\n    \"timezone\": \"Asia/Kolkata\"\n  }\n}",
+                  "raw": "{\n  \"birthPlace\": {\n    \"city\": \"Mumbai\",\n    \"state\": \"Maharashtra\",\n    \"country\": \"India\",\n    \"formattedAddress\": \"Mumbai, Maharashtra, India\",\n    \"latitude\": 95,\n    \"longitude\": 72.8777,\n    \"timezone\": \"Asia/Kolkata\"\n  }\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1609,7 +1609,7 @@
                 "profile"
               ]
             },
-            "description": "All four `birthPlace` fields are required.",
+            "description": "`city`, `country`, `latitude`, `longitude` and `timezone` are required in `birthPlace`.",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -1622,7 +1622,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"birthPlace\": {\n    \"name\": \"Mumbai\"\n  }\n}",
+              "raw": "{\n  \"birthPlace\": {\n    \"city\": \"Mumbai\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1650,7 +1650,7 @@
                     "profile"
                   ]
                 },
-                "description": "All four `birthPlace` fields are required.",
+                "description": "`city`, `country`, `latitude`, `longitude` and `timezone` are required in `birthPlace`.",
                 "auth": {
                   "type": "bearer",
                   "bearer": [
@@ -1663,7 +1663,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"birthPlace\": {\n    \"name\": \"Mumbai\"\n  }\n}",
+                  "raw": "{\n  \"birthPlace\": {\n    \"city\": \"Mumbai\"\n  }\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1680,7 +1680,7 @@
                   "value": "application/json; charset=utf-8"
                 }
               ],
-              "body": "{\n  \"message\": \"birthPlace is missing: latitude, longitude, timezone\"\n}"
+              "body": "{\n  \"message\": \"birthPlace is missing: country, latitude, longitude, timezone\"\n}"
             }
           ],
           "event": [
@@ -2079,10 +2079,10 @@
                   "value": "application/json; charset=utf-8"
                 }
               ],
-              "body": "{\n  \"data\": {\n    \"available\": true,\n    \"chart\": {\n      \"sunSign\": \"aries\",\n      \"sunSignLabel\": \"Aries\",\n      \"element\": \"fire\",\n      \"modality\": \"cardinal\"\n    },\n    \"birthDetails\": {\n      \"dob\": \"1995-04-10T00:00:00.000Z\",\n      \"birthTime\": \"06:45\",\n      \"birthTimeKnown\": true,\n      \"birthPlace\": {\n        \"name\": \"Mumbai, Maharashtra, India\",\n        \"latitude\": 19.076,\n        \"longitude\": 72.8777,\n        \"timezone\": \"Asia/Kolkata\"\n      }\n    },\n    \"missing\": {\n      \"required\": [],\n      \"optional\": []\n    },\n    \"completeness\": \"full\"\n  }\n}"
+              "body": "{\n  \"data\": {\n    \"available\": true,\n    \"chart\": {\n      \"sunSign\": \"aries\",\n      \"sunSignLabel\": \"Aries\",\n      \"element\": \"fire\",\n      \"modality\": \"cardinal\"\n    },\n    \"birthDetails\": {\n      \"dob\": \"1995-04-10T00:00:00.000Z\",\n      \"birthTime\": \"06:45\",\n      \"birthTimeKnown\": true,\n      \"birthPlace\": {\n        \"city\": \"Mumbai\",\n        \"state\": \"Maharashtra\",\n        \"country\": \"India\",\n        \"formattedAddress\": \"Mumbai, Maharashtra, India\",\n        \"latitude\": 19.076,\n        \"longitude\": 72.8777,\n        \"timezone\": \"Asia/Kolkata\"\n      }\n    },\n    \"missing\": {\n      \"required\": [],\n      \"optional\": []\n    },\n    \"completeness\": \"full\"\n  }\n}"
             },
             {
-              "name": "200 OK \u2014 completeness: basic (DOB only)",
+              "name": "200 OK — completeness: basic (DOB only)",
               "originalRequest": {
                 "method": "GET",
                 "header": [],
@@ -2151,7 +2151,7 @@
                 "{{otherUserId}}"
               ]
             },
-            "description": "**Main Astro Match API.** Use it for the Astro Match card on a profile (F1\u2013F3) and the compatibility details screen (F4\u2013F5).\n\n`:userId` = the other user's `id`.\n\n**Response `data` when `available: true`:**\n| Field | Description |\n|---|---|\n| `score` | integer 0\u2013100 \u2014 show as `87%`. Same value for both users, always. |\n| `band` | `excellent` (85+) \\| `strong` (70\u201384) \\| `moderate` (50\u201369) \\| `challenging` (<50) \u2014 use for colour/label |\n| `me` / `other.chart` | `sunSign`, `sunSignLabel`, `element`, `modality` for each user |\n| `other.userId`, `other.name` | the other user |\n| `breakdown` | how the score was built: `aspect` (60%), `element` (25%), `modality` (15%), each with its own score |\n| `strengths[]` | `{ key, label }` \u2014 show `label`; `key` is stable if you want your own icons/copy |\n| `challenges[]` | `{ key, label }` \u2014 always at least one item |\n| `explanation` | `null` for now. AI text arrives in a later phase; show nothing or a placeholder when null. |\n| `method`, `algorithmVersion` | `\"sun_sign\"`, `\"1.0\"` \u2014 informational |\n\n**`available: false`** (HTTP 200, not an error) means one user has no DOB. Show an empty state (F8). `missing.me` / `missing.other` say whose data is missing \u2014 if `missing.me` has `dob`, prompt the user to add it.\n\n**Errors:** `400` invalid id or your own id \u00b7 `404` user doesn't exist, is blocked (either way), banned, inactive, or incognito and not matched with you \u00b7 `401` missing/expired token. All errors look like `{ \"message\": \"...\" }`.",
+            "description": "**Main Astro Match API.** Use it for the Astro Match card on a profile (F1–F3) and the compatibility details screen (F4–F5).\n\n`:userId` = the other user's `id`.\n\n**Response `data` when `available: true`:**\n| Field | Description |\n|---|---|\n| `score` | integer 0–100 — show as `87%`. Same value for both users, always. |\n| `band` | `excellent` (85+) \\| `strong` (70–84) \\| `moderate` (50–69) \\| `challenging` (<50) — use for colour/label |\n| `me` / `other.chart` | `sunSign`, `sunSignLabel`, `element`, `modality` for each user |\n| `other.userId`, `other.name` | the other user |\n| `breakdown` | how the score was built: `aspect` (60%), `element` (25%), `modality` (15%), each with its own score |\n| `strengths[]` | `{ key, label }` — show `label`; `key` is stable if you want your own icons/copy |\n| `challenges[]` | `{ key, label }` — always at least one item |\n| `explanation` | `null` for now. AI text arrives in a later phase; show nothing or a placeholder when null. |\n| `method`, `algorithmVersion` | `\"sun_sign\"`, `\"1.0\"` — informational |\n\n**`available: false`** (HTTP 200, not an error) means one user has no DOB. Show an empty state (F8). `missing.me` / `missing.other` say whose data is missing — if `missing.me` has `dob`, prompt the user to add it.\n\n**Errors:** `400` invalid id or your own id · `404` user doesn't exist, is blocked (either way), banned, inactive, or incognito and not matched with you · `401` missing/expired token. All errors look like `{ \"message\": \"...\" }`.",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -2180,7 +2180,7 @@
                     "{{otherUserId}}"
                   ]
                 },
-                "description": "**Main Astro Match API.** Use it for the Astro Match card on a profile (F1\u2013F3) and the compatibility details screen (F4\u2013F5).\n\n`:userId` = the other user's `id`.\n\n**Response `data` when `available: true`:**\n| Field | Description |\n|---|---|\n| `score` | integer 0\u2013100 \u2014 show as `87%`. Same value for both users, always. |\n| `band` | `excellent` (85+) \\| `strong` (70\u201384) \\| `moderate` (50\u201369) \\| `challenging` (<50) \u2014 use for colour/label |\n| `me` / `other.chart` | `sunSign`, `sunSignLabel`, `element`, `modality` for each user |\n| `other.userId`, `other.name` | the other user |\n| `breakdown` | how the score was built: `aspect` (60%), `element` (25%), `modality` (15%), each with its own score |\n| `strengths[]` | `{ key, label }` \u2014 show `label`; `key` is stable if you want your own icons/copy |\n| `challenges[]` | `{ key, label }` \u2014 always at least one item |\n| `explanation` | `null` for now. AI text arrives in a later phase; show nothing or a placeholder when null. |\n| `method`, `algorithmVersion` | `\"sun_sign\"`, `\"1.0\"` \u2014 informational |\n\n**`available: false`** (HTTP 200, not an error) means one user has no DOB. Show an empty state (F8). `missing.me` / `missing.other` say whose data is missing \u2014 if `missing.me` has `dob`, prompt the user to add it.\n\n**Errors:** `400` invalid id or your own id \u00b7 `404` user doesn't exist, is blocked (either way), banned, inactive, or incognito and not matched with you \u00b7 `401` missing/expired token. All errors look like `{ \"message\": \"...\" }`.",
+                "description": "**Main Astro Match API.** Use it for the Astro Match card on a profile (F1–F3) and the compatibility details screen (F4–F5).\n\n`:userId` = the other user's `id`.\n\n**Response `data` when `available: true`:**\n| Field | Description |\n|---|---|\n| `score` | integer 0–100 — show as `87%`. Same value for both users, always. |\n| `band` | `excellent` (85+) \\| `strong` (70–84) \\| `moderate` (50–69) \\| `challenging` (<50) — use for colour/label |\n| `me` / `other.chart` | `sunSign`, `sunSignLabel`, `element`, `modality` for each user |\n| `other.userId`, `other.name` | the other user |\n| `breakdown` | how the score was built: `aspect` (60%), `element` (25%), `modality` (15%), each with its own score |\n| `strengths[]` | `{ key, label }` — show `label`; `key` is stable if you want your own icons/copy |\n| `challenges[]` | `{ key, label }` — always at least one item |\n| `explanation` | `null` for now. AI text arrives in a later phase; show nothing or a placeholder when null. |\n| `method`, `algorithmVersion` | `\"sun_sign\"`, `\"1.0\"` — informational |\n\n**`available: false`** (HTTP 200, not an error) means one user has no DOB. Show an empty state (F8). `missing.me` / `missing.other` say whose data is missing — if `missing.me` has `dob`, prompt the user to add it.\n\n**Errors:** `400` invalid id or your own id · `404` user doesn't exist, is blocked (either way), banned, inactive, or incognito and not matched with you · `401` missing/expired token. All errors look like `{ \"message\": \"...\" }`.",
                 "auth": {
                   "type": "bearer",
                   "bearer": [
@@ -2204,7 +2204,7 @@
               "body": "{\n  \"data\": {\n    \"available\": true,\n    \"score\": 91,\n    \"band\": \"excellent\",\n    \"method\": \"sun_sign\",\n    \"algorithmVersion\": \"1.0\",\n    \"me\": {\n      \"sunSign\": \"aries\",\n      \"sunSignLabel\": \"Aries\",\n      \"element\": \"fire\",\n      \"modality\": \"cardinal\"\n    },\n    \"other\": {\n      \"userId\": \"6afff90303cbde5fee363789\",\n      \"name\": \"Diya Astro\",\n      \"chart\": {\n        \"sunSign\": \"leo\",\n        \"sunSignLabel\": \"Leo\",\n        \"element\": \"fire\",\n        \"modality\": \"fixed\"\n      }\n    },\n    \"breakdown\": {\n      \"aspect\": {\n        \"type\": \"trine\",\n        \"signsApart\": 4,\n        \"score\": 95,\n        \"weight\": 0.6\n      },\n      \"element\": {\n        \"pair\": [\n          \"fire\",\n          \"fire\"\n        ],\n        \"score\": 90,\n        \"weight\": 0.25\n      },\n      \"modality\": {\n        \"pair\": [\n          \"cardinal\",\n          \"fixed\"\n        ],\n        \"score\": 75,\n        \"weight\": 0.15\n      }\n    },\n    \"strengths\": [\n      {\n        \"key\": \"effortless_harmony\",\n        \"label\": \"Things tend to flow easily between you\"\n      },\n      {\n        \"key\": \"shared_values\",\n        \"label\": \"Shared core values and outlook\"\n      },\n      {\n        \"key\": \"loyalty\",\n        \"label\": \"Deep loyalty and commitment\"\n      }\n    ],\n    \"challenges\": [\n      {\n        \"key\": \"routine\",\n        \"label\": \"May settle into routine\"\n      }\n    ],\n    \"explanation\": null\n  }\n}"
             },
             {
-              "name": "200 OK \u2014 available: false (other user has no DOB)",
+              "name": "200 OK — available: false (other user has no DOB)",
               "originalRequest": {
                 "method": "GET",
                 "header": [],
@@ -2219,7 +2219,7 @@
                     "6afff9031282d0b3ae115a1e"
                   ]
                 },
-                "description": "**Main Astro Match API.** Use it for the Astro Match card on a profile (F1\u2013F3) and the compatibility details screen (F4\u2013F5).\n\n`:userId` = the other user's `id`.\n\n**Response `data` when `available: true`:**\n| Field | Description |\n|---|---|\n| `score` | integer 0\u2013100 \u2014 show as `87%`. Same value for both users, always. |\n| `band` | `excellent` (85+) \\| `strong` (70\u201384) \\| `moderate` (50\u201369) \\| `challenging` (<50) \u2014 use for colour/label |\n| `me` / `other.chart` | `sunSign`, `sunSignLabel`, `element`, `modality` for each user |\n| `other.userId`, `other.name` | the other user |\n| `breakdown` | how the score was built: `aspect` (60%), `element` (25%), `modality` (15%), each with its own score |\n| `strengths[]` | `{ key, label }` \u2014 show `label`; `key` is stable if you want your own icons/copy |\n| `challenges[]` | `{ key, label }` \u2014 always at least one item |\n| `explanation` | `null` for now. AI text arrives in a later phase; show nothing or a placeholder when null. |\n| `method`, `algorithmVersion` | `\"sun_sign\"`, `\"1.0\"` \u2014 informational |\n\n**`available: false`** (HTTP 200, not an error) means one user has no DOB. Show an empty state (F8). `missing.me` / `missing.other` say whose data is missing \u2014 if `missing.me` has `dob`, prompt the user to add it.\n\n**Errors:** `400` invalid id or your own id \u00b7 `404` user doesn't exist, is blocked (either way), banned, inactive, or incognito and not matched with you \u00b7 `401` missing/expired token. All errors look like `{ \"message\": \"...\" }`.",
+                "description": "**Main Astro Match API.** Use it for the Astro Match card on a profile (F1–F3) and the compatibility details screen (F4–F5).\n\n`:userId` = the other user's `id`.\n\n**Response `data` when `available: true`:**\n| Field | Description |\n|---|---|\n| `score` | integer 0–100 — show as `87%`. Same value for both users, always. |\n| `band` | `excellent` (85+) \\| `strong` (70–84) \\| `moderate` (50–69) \\| `challenging` (<50) — use for colour/label |\n| `me` / `other.chart` | `sunSign`, `sunSignLabel`, `element`, `modality` for each user |\n| `other.userId`, `other.name` | the other user |\n| `breakdown` | how the score was built: `aspect` (60%), `element` (25%), `modality` (15%), each with its own score |\n| `strengths[]` | `{ key, label }` — show `label`; `key` is stable if you want your own icons/copy |\n| `challenges[]` | `{ key, label }` — always at least one item |\n| `explanation` | `null` for now. AI text arrives in a later phase; show nothing or a placeholder when null. |\n| `method`, `algorithmVersion` | `\"sun_sign\"`, `\"1.0\"` — informational |\n\n**`available: false`** (HTTP 200, not an error) means one user has no DOB. Show an empty state (F8). `missing.me` / `missing.other` say whose data is missing — if `missing.me` has `dob`, prompt the user to add it.\n\n**Errors:** `400` invalid id or your own id · `404` user doesn't exist, is blocked (either way), banned, inactive, or incognito and not matched with you · `401` missing/expired token. All errors look like `{ \"message\": \"...\" }`.",
                 "auth": {
                   "type": "bearer",
                   "bearer": [
@@ -2367,7 +2367,7 @@
                 }
               ]
             },
-            "description": "Score for any two signs, without users. Same scoring as the match API. Useful for a \"check sign compatibility\" screen or for QA.\n\nQuery: `signA`, `signB` \u2014 lowercase: aries, taurus, gemini, cancer, leo, virgo, libra, scorpio, sagittarius, capricorn, aquarius, pisces.\n\nResponse `data` has `score`, `band`, `signs`, `breakdown`, `strengths`, `challenges`.",
+            "description": "Score for any two signs, without users. Same scoring as the match API. Useful for a \"check sign compatibility\" screen or for QA.\n\nQuery: `signA`, `signB` — lowercase: aries, taurus, gemini, cancer, leo, virgo, libra, scorpio, sagittarius, capricorn, aquarius, pisces.\n\nResponse `data` has `score`, `band`, `signs`, `breakdown`, `strengths`, `challenges`.",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -2405,7 +2405,7 @@
                     }
                   ]
                 },
-                "description": "Score for any two signs, without users. Same scoring as the match API. Useful for a \"check sign compatibility\" screen or for QA.\n\nQuery: `signA`, `signB` \u2014 lowercase: aries, taurus, gemini, cancer, leo, virgo, libra, scorpio, sagittarius, capricorn, aquarius, pisces.\n\nResponse `data` has `score`, `band`, `signs`, `breakdown`, `strengths`, `challenges`.",
+                "description": "Score for any two signs, without users. Same scoring as the match API. Useful for a \"check sign compatibility\" screen or for QA.\n\nQuery: `signA`, `signB` — lowercase: aries, taurus, gemini, cancer, leo, virgo, libra, scorpio, sagittarius, capricorn, aquarius, pisces.\n\nResponse `data` has `score`, `band`, `signs`, `breakdown`, `strengths`, `challenges`.",
                 "auth": {
                   "type": "bearer",
                   "bearer": [
@@ -2443,7 +2443,7 @@
           ]
         },
         {
-          "name": "Sign pair \u2014 challenging example",
+          "name": "Sign pair — challenging example",
           "request": {
             "method": "GET",
             "header": [],

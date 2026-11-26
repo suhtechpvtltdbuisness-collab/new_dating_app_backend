@@ -1,0 +1,630 @@
+{
+  "info": {
+    "name": "Birthplace Search APIs",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Vellora Astro Match birthplace search. Set `base_url` and `access_token` (the `accessToken` from `POST /auth/login`), then run the folder top to bottom. Data © OpenStreetMap contributors (ODbL)."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:5001"
+    },
+    {
+      "key": "access_token",
+      "value": ""
+    },
+    {
+      "key": "location_id",
+      "value": "N315734346"
+    }
+  ],
+  "item": [
+    {
+      "name": "Birthplace Search APIs",
+      "item": [
+        {
+          "name": "Search Birthplaces",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 and success\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().success).to.eql(true); });",
+                  "const data = pm.response.json().data;",
+                  "pm.test(\"1 to 10 results\", () => pm.expect(data.length).to.be.within(1, 10));",
+                  "pm.test(\"Jaipur, Rajasthan with coordinates and timezone\", () => {",
+                  "  const p = data.find(x => x.name === \"Jaipur\" && x.state === \"Rajasthan\" && x.category === \"city\");",
+                  "  pm.expect(p).to.exist;",
+                  "  pm.expect(p.country).to.eql(\"India\");",
+                  "  pm.expect(p.latitude).to.be.closeTo(26.91, 0.2);",
+                  "  pm.expect(p.longitude).to.be.closeTo(75.8, 0.2);",
+                  "  pm.expect(p.timezone).to.eql(\"Asia/Kolkata\");",
+                  "  pm.collectionVariables.set(\"location_id\", p.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/locations/search?q=jaipur&country=IN",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "locations",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "jaipur"
+                },
+                {
+                  "key": "country",
+                  "value": "IN"
+                }
+              ]
+            },
+            "description": "Search cities, towns, villages, hamlets and districts (Photon / OpenStreetMap).\n\n**Auth:** `Authorization: Bearer {{access_token}}`\n\n| Query | Required | Notes |\n|---|---|---|\n| `q` | yes | 2-100 characters |\n| `limit` | no | 1-20, default 10 |\n| `country` | no | ISO code, e.g. `IN` |\n| `state` | no | exact state name, e.g. `Rajasthan` |\n| `category` | no | city, town, village, hamlet, district, municipality, locality, administrative |\n| `lang` | no | en (default), de, fr |\n| `lat`, `lon` | no | send both to rank nearby places first |\n\nNo match is a `200` with `data: []`. `state` and `category` filter the provider's results, so they can return fewer than `limit`. Debounce typing in the app. Show \"© OpenStreetMap contributors\" where results are shown.\n\nSave a chosen result to the profile with `PUT /profile` as the `birthPlace` object included in that result (`{ city, state, country, formattedAddress, latitude, longitude, timezone }`).\n\n**Errors** (`{ \"success\": false, \"message\": \"...\" }`)\n| Status | When |\n|---|---|\n| 400 | invalid or missing parameter |\n| 401 | missing or expired access token |\n| 404 | nothing found (details, reverse) |\n| 429 | more than 30 requests a minute per user (`Retry-After` header) |\n| 502 | location provider failed |\n| 503 | provider rate limited us, or the outbound queue is full |\n| 504 | provider timed out |\n"
+          },
+          "response": [
+            {
+              "name": "200 - Jaipur",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/locations/search?q=jaipur&country=IN",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "locations",
+                    "search"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "jaipur"
+                    },
+                    {
+                      "key": "country",
+                      "value": "IN"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Birthplaces retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"N315734346\",\n      \"name\": \"Jaipur\",\n      \"city\": \"Jaipur\",\n      \"district\": \"Jaipur Tehsil\",\n      \"state\": \"Rajasthan\",\n      \"country\": \"India\",\n      \"countryCode\": \"IN\",\n      \"latitude\": 26.9154576,\n      \"longitude\": 75.8189817,\n      \"category\": \"city\",\n      \"timezone\": \"Asia/Kolkata\",\n      \"source\": \"openstreetmap\",\n      \"birthPlace\": {\n        \"city\": \"Jaipur\",\n        \"state\": \"Rajasthan\",\n        \"country\": \"India\",\n        \"formattedAddress\": \"Jaipur, Rajasthan, India\",\n        \"latitude\": 26.9154576,\n        \"longitude\": 75.8189817,\n        \"timezone\": \"Asia/Kolkata\"\n      }\n    },\n    {\n      \"id\": \"R1950062\",\n      \"name\": \"Jaipur\",\n      \"city\": null,\n      \"district\": \"Jaipur\",\n      \"state\": \"Rajasthan\",\n      \"country\": \"India\",\n      \"countryCode\": \"IN\",\n      \"latitude\": 26.9784335,\n      \"longitude\": 75.7122089,\n      \"category\": \"district\",\n      \"timezone\": \"Asia/Kolkata\",\n      \"source\": \"openstreetmap\",\n      \"birthPlace\": {\n        \"city\": \"Jaipur\",\n        \"state\": \"Rajasthan\",\n        \"country\": \"India\",\n        \"formattedAddress\": \"Jaipur, Rajasthan, India\",\n        \"latitude\": 26.9784335,\n        \"longitude\": 75.7122089,\n        \"timezone\": \"Asia/Kolkata\"\n      }\n    },\n    {\n      \"id\": \"R10370455\",\n      \"name\": \"Jaipur\",\n      \"city\": null,\n      \"district\": \"Jaipur\",\n      \"state\": \"West Bengal\",\n      \"country\": \"India\",\n      \"countryCode\": \"IN\",\n      \"latitude\": 23.4732498,\n      \"longitude\": 86.1364125,\n      \"category\": \"district\",\n      \"timezone\": \"Asia/Kolkata\",\n      \"source\": \"openstreetmap\",\n      \"birthPlace\": {\n        \"city\": \"Jaipur\",\n        \"state\": \"West Bengal\",\n        \"country\": \"India\",\n        \"formattedAddress\": \"Jaipur, West Bengal, India\",\n        \"latitude\": 23.4732498,\n        \"longitude\": 86.1364125,\n        \"timezone\": \"Asia/Kolkata\"\n      }\n    },\n    {\n      \"id\": \"R14277849\",\n      \"name\": \"Jaipur\",\n      \"city\": null,\n      \"district\": \"Motala\",\n      \"state\": \"Maharashtra\",\n      \"country\": \"India\",\n      \"countryCode\": \"IN\",\n      \"latitude\": 20.6830711,\n      \"longitude\": 76.2879198,\n      \"category\": \"administrative\",\n      \"timezone\": \"Asia/Kolkata\",\n      \"source\": \"openstreetmap\",\n      \"birthPlace\": {\n        \"city\": \"Jaipur\",\n        \"state\": \"Maharashtra\",\n        \"country\": \"India\",\n        \"formattedAddress\": \"Jaipur, Maharashtra, India\",\n        \"latitude\": 20.6830711,\n        \"longitude\": 76.2879198,\n        \"timezone\": \"Asia/Kolkata\"\n      }\n    },\n    {\n      \"id\": \"N1420974661\",\n      \"name\": \"Jaipur\",\n      \"city\": \"Jaipur\",\n      \"district\": \"Jaipur mandal\",\n      \"state\": \"Telangana\",\n      \"country\": \"India\",\n      \"countryCode\": \"IN\",\n      \"latitude\": 18.8464525,\n      \"longitude\": 79.5856465,\n      \"category\": \"village\",\n      \"timezone\": \"Asia/Kolkata\",\n      \"source\": \"openstreetmap\",\n      \"birthPlace\": {\n        \"city\": \"Jaipur\",\n        \"state\": \"Telangana\",\n        \"country\": \"India\",\n        \"formattedAddress\": \"Jaipur, Telangana, India\",\n        \"latitude\": 18.8464525,\n        \"longitude\": 79.5856465,\n        \"timezone\": \"Asia/Kolkata\"\n      }\n    },\n    {\n      \"id\": \"N7152036488\",\n      \"name\": \"Jaipur\",\n      \"city\": \"Jaipur\",\n      \"district\": \"Amta - II\",\n      \"state\": \"West Bengal\",\n      \"country\": \"India\",\n      \"countryCode\": \"IN\",\n      \"latitude\": 22.5905564,\n      \"longitude\": 87.9314803,\n      \"category\": \"village\",\n      \"timezone\": \"Asia/Kolkata\",\n      \"source\": \"openstreetmap\",\n      \"birthPlace\": {\n        \"city\": \"Jaipur\",\n        \"state\": \"West Bengal\",\n        \"country\": \"India\",\n        \"formattedAddress\": \"Jaipur, West Bengal, India\",\n        \"latitude\": 22.5905564,\n        \"longitude\": 87.9314803,\n        \"timezone\": \"Asia/Kolkata\"\n      }\n    },\n    {\n      \"id\": \"N3998324333\",\n      \"name\": \"Jaipur\",\n      \"city\": \"Jaipur\",\n      \"district\": \"Jaipur\",\n      \"state\": \"West Bengal\",\n      \"country\": \"India\",\n      \"countryCode\": \"IN\",\n      \"latitude\": 23.4170993,\n      \"longitude\": 86.1443853,\n      \"category\": \"village\",\n      \"timezone\": \"Asia/Kolkata\",\n      \"source\": \"openstreetmap\",\n      \"birthPlace\": {\n        \"city\": \"Jaipur\",\n        \"state\": \"West Bengal\",\n        \"country\": \"India\",\n        \"formattedAddress\": \"Jaipur, West Bengal, India\",\n        \"latitude\": 23.4170993,\n        \"longitude\": 86.1443853,\n        \"timezone\": \"Asia/Kolkata\"\n      }\n    },\n    {\n      \"id\": \"N13304754750\",\n      \"name\": \"Jaipur\",\n      \"city\": \"Jaipur\",\n      \"district\": \"Mohammad Bazar\",\n      \"state\": \"West Bengal\",\n      \"country\": \"India\",\n      \"countryCode\": \"IN\",\n      \"latitude\": 23.9774367,\n      \"longitude\": 87.5531975,\n      \"category\": \"village\",\n      \"timezone\": \"Asia/Kolkata\",\n      \"source\": \"openstreetmap\",\n      \"birthPlace\": {\n        \"city\": \"Jaipur\",\n        \"state\": \"West Bengal\",\n        \"country\": \"India\",\n        \"formattedAddress\": \"Jaipur, West Bengal, India\",\n        \"latitude\": 23.9774367,\n        \"longitude\": 87.5531975,\n        \"timezone\": \"Asia/Kolkata\"\n      }\n    },\n    {\n      \"id\": \"N9894446002\",\n      \"name\": \"Jaipur\",\n      \"city\": \"Jaipur\",\n      \"district\": \"Seloo\",\n      \"state\": \"Maharashtra\",\n      \"country\": \"India\",\n      \"countryCode\": \"IN\",\n      \"latitude\": 20.7654539,\n      \"longitude\": 78.7378657,\n      \"category\": \"village\",\n      \"timezone\": \"Asia/Kolkata\",\n      \"source\": \"openstreetmap\",\n      \"birthPlace\": {\n        \"city\": \"Jaipur\",\n        \"state\": \"Maharashtra\",\n        \"country\": \"India\",\n        \"formattedAddress\": \"Jaipur, Maharashtra, India\",\n        \"latitude\": 20.7654539,\n        \"longitude\": 78.7378657,\n        \"timezone\": \"Asia/Kolkata\"\n      }\n    },\n    {\n      \"id\": \"N6221036201\",\n      \"name\": \"Jaipur\",\n      \"city\": \"Jaipur\",\n      \"district\": \"Katoria\",\n      \"state\": \"Bihar\",\n      \"country\": \"India\",\n      \"countryCode\": \"IN\",\n      \"latitude\": 24.5860172,\n      \"longitude\": 86.8447351,\n      \"category\": \"village\",\n      \"timezone\": \"Asia/Kolkata\",\n      \"source\": \"openstreetmap\",\n      \"birthPlace\": {\n        \"city\": \"Jaipur\",\n        \"state\": \"Bihar\",\n        \"country\": \"India\",\n        \"formattedAddress\": \"Jaipur, Bihar, India\",\n        \"latitude\": 24.5860172,\n        \"longitude\": 86.8447351,\n        \"timezone\": \"Asia/Kolkata\"\n      }\n    }\n  ]\n}"
+            },
+            {
+              "name": "200 - same name in two countries",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/locations/search?q=hyderabad&category=city",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "locations",
+                    "search"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "hyderabad"
+                    },
+                    {
+                      "key": "category",
+                      "value": "city"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Birthplaces retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"R7868535\",\n      \"name\": \"Hyderabad\",\n      \"city\": \"Hyderabad\",\n      \"district\": \"Bahadurpura mandal\",\n      \"state\": \"Telangana\",\n      \"country\": \"India\",\n      \"countryCode\": \"IN\",\n      \"latitude\": 17.360589,\n      \"longitude\": 78.4740613,\n      \"category\": \"city\",\n      \"timezone\": \"Asia/Kolkata\",\n      \"source\": \"openstreetmap\",\n      \"birthPlace\": {\n        \"city\": \"Hyderabad\",\n        \"state\": \"Telangana\",\n        \"country\": \"India\",\n        \"formattedAddress\": \"Hyderabad, Telangana, India\",\n        \"latitude\": 17.360589,\n        \"longitude\": 78.4740613,\n        \"timezone\": \"Asia/Kolkata\"\n      }\n    },\n    {\n      \"id\": \"R16362308\",\n      \"name\": \"Hyderabad\",\n      \"city\": \"Hyderabad\",\n      \"district\": \"Hyderabad District\",\n      \"state\": \"Sindh\",\n      \"country\": \"Pakistan\",\n      \"countryCode\": \"PK\",\n      \"latitude\": 25.3868287,\n      \"longitude\": 68.3714971,\n      \"category\": \"city\",\n      \"timezone\": \"Asia/Karachi\",\n      \"source\": \"openstreetmap\",\n      \"birthPlace\": {\n        \"city\": \"Hyderabad\",\n        \"state\": \"Sindh\",\n        \"country\": \"Pakistan\",\n        \"formattedAddress\": \"Hyderabad, Sindh, Pakistan\",\n        \"latitude\": 25.3868287,\n        \"longitude\": 68.3714971,\n        \"timezone\": \"Asia/Karachi\"\n      }\n    },\n    {\n      \"id\": \"R14480894\",\n      \"name\": \"حیدرآباد\",\n      \"city\": \"حیدرآباد\",\n      \"district\": \"Hyderabad District\",\n      \"state\": \"Sindh\",\n      \"country\": \"Pakistan\",\n      \"countryCode\": \"PK\",\n      \"latitude\": 25.4075358,\n      \"longitude\": 68.3613456,\n      \"category\": \"city\",\n      \"timezone\": \"Asia/Karachi\",\n      \"source\": \"openstreetmap\",\n      \"birthPlace\": {\n        \"city\": \"حیدرآباد\",\n        \"state\": \"Sindh\",\n        \"country\": \"Pakistan\",\n        \"formattedAddress\": \"حیدرآباد, Sindh, Pakistan\",\n        \"latitude\": 25.4075358,\n        \"longitude\": 68.3613456,\n        \"timezone\": \"Asia/Karachi\"\n      }\n    }\n  ]\n}"
+            },
+            {
+              "name": "200 - no results",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/locations/search?q=zzqxqzzvqq",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "locations",
+                    "search"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "zzqxqzzvqq"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"No birthplaces found\",\n  \"data\": []\n}"
+            },
+            {
+              "name": "400 - empty query",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/locations/search?q=",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "locations",
+                    "search"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": ""
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"q is required\"\n}"
+            },
+            {
+              "name": "401 - no token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/locations/search?q=jaipur",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "locations",
+                    "search"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "jaipur"
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Invalid or expired access token\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Birthplace Details",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 and success\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().success).to.eql(true); });",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"coordinates, timezone and OSM reference\", () => {",
+                  "  pm.expect(d.latitude).to.be.a(\"number\");",
+                  "  pm.expect(d.longitude).to.be.a(\"number\");",
+                  "  pm.expect(d.timezone).to.eql(\"Asia/Kolkata\");",
+                  "  pm.expect(d.osm.url).to.include(\"openstreetmap.org\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/locations/details/:locationId",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "locations",
+                "details",
+                ":locationId"
+              ],
+              "variable": [
+                {
+                  "key": "locationId",
+                  "value": "{{location_id}}",
+                  "description": "id from search, e.g. N315734346"
+                }
+              ]
+            },
+            "description": "Full details for one search result (OpenStreetMap Nominatim lookup).\n\n**Auth:** `Authorization: Bearer {{access_token}}`\n\n| Param | Required | Notes |\n|---|---|---|\n| `locationId` (path) | yes | `N`, `W` or `R` followed by digits, as returned by search |\n| `lang` (query) | no | en (default), de, fr |\n\nAdds `displayName`, `county`, `postcode`, `population`, `boundingBox` [south, north, west, east], `osm` reference and `attribution`. Run **Search** first to set `{{location_id}}`.\n\n**Errors** (`{ \"success\": false, \"message\": \"...\" }`)\n| Status | When |\n|---|---|\n| 400 | invalid or missing parameter |\n| 401 | missing or expired access token |\n| 404 | nothing found (details, reverse) |\n| 429 | more than 30 requests a minute per user (`Retry-After` header) |\n| 502 | location provider failed |\n| 503 | provider rate limited us, or the outbound queue is full |\n| 504 | provider timed out |\n"
+          },
+          "response": [
+            {
+              "name": "200 - Jaipur",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/locations/details/N315734346",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "locations",
+                    "details",
+                    "N315734346"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Birthplace retrieved successfully\",\n  \"data\": {\n    \"id\": \"N315734346\",\n    \"name\": \"Jaipur\",\n    \"city\": \"Jaipur\",\n    \"district\": \"Jaipur\",\n    \"state\": \"Rajasthan\",\n    \"country\": \"India\",\n    \"countryCode\": \"IN\",\n    \"latitude\": 26.9154576,\n    \"longitude\": 75.8189817,\n    \"category\": \"city\",\n    \"timezone\": \"Asia/Kolkata\",\n    \"source\": \"openstreetmap\",\n    \"birthPlace\": {\n      \"city\": \"Jaipur\",\n      \"state\": \"Rajasthan\",\n      \"country\": \"India\",\n      \"formattedAddress\": \"Jaipur, Rajasthan, India\",\n      \"latitude\": 26.9154576,\n      \"longitude\": 75.8189817,\n      \"timezone\": \"Asia/Kolkata\"\n    },\n    \"displayName\": \"Jaipur, Jaipur Municipal Corporation, Jaipur Tehsil, Jaipur, Rajasthan, 302001, India\",\n    \"county\": \"Jaipur Tehsil\",\n    \"postcode\": \"302001\",\n    \"population\": 3073400,\n    \"boundingBox\": [\n      26.7554576,\n      27.0754576,\n      75.6589817,\n      75.9789817\n    ],\n    \"osm\": {\n      \"type\": \"node\",\n      \"id\": 315734346,\n      \"url\": \"https://www.openstreetmap.org/node/315734346\",\n      \"key\": \"place\",\n      \"value\": \"city\"\n    },\n    \"attribution\": \"© OpenStreetMap contributors (ODbL)\"\n  }\n}"
+            },
+            {
+              "name": "404 - unknown id",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/locations/details/N999999999999",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "locations",
+                    "details",
+                    "N999999999999"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Location not found\"\n}"
+            },
+            {
+              "name": "400 - invalid id",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/locations/details/abc",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "locations",
+                    "details",
+                    "abc"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"Invalid locationId. Use an id returned by search, e.g. N315734346\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Reverse Geocoding",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 and success\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().success).to.eql(true); });",
+                  "const d = pm.response.json().data;",
+                  "pm.test(\"Jaipur, Rajasthan, India, Asia/Kolkata\", () => {",
+                  "  pm.expect(d.name).to.include(\"Jaipur\");",
+                  "  pm.expect(d.state).to.eql(\"Rajasthan\");",
+                  "  pm.expect(d.country).to.eql(\"India\");",
+                  "  pm.expect(d.timezone).to.eql(\"Asia/Kolkata\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/locations/reverse?lat=26.9124&lon=75.7873",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "locations",
+                "reverse"
+              ],
+              "query": [
+                {
+                  "key": "lat",
+                  "value": "26.9124"
+                },
+                {
+                  "key": "lon",
+                  "value": "75.7873"
+                }
+              ]
+            },
+            "description": "Find the village, town or city at a coordinate (OpenStreetMap Nominatim).\n\n**Auth:** `Authorization: Bearer {{access_token}}`\n\n| Query | Required | Notes |\n|---|---|---|\n| `lat` | yes | -90 to 90 |\n| `lon` | yes | -180 to 180 |\n| `lang` | no | en (default), de, fr |\n\n`latitude`/`longitude` are the matched place's; `requested` echoes your input, and `timezone` is computed from it. Open sea returns `404`.\n\n**Errors** (`{ \"success\": false, \"message\": \"...\" }`)\n| Status | When |\n|---|---|\n| 400 | invalid or missing parameter |\n| 401 | missing or expired access token |\n| 404 | nothing found (details, reverse) |\n| 429 | more than 30 requests a minute per user (`Retry-After` header) |\n| 502 | location provider failed |\n| 503 | provider rate limited us, or the outbound queue is full |\n| 504 | provider timed out |\n"
+          },
+          "response": [
+            {
+              "name": "200 - Jaipur",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/locations/reverse?lat=26.9124&lon=75.7873",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "locations",
+                    "reverse"
+                  ],
+                  "query": [
+                    {
+                      "key": "lat",
+                      "value": "26.9124"
+                    },
+                    {
+                      "key": "lon",
+                      "value": "75.7873"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Location resolved successfully\",\n  \"data\": {\n    \"id\": \"N8083441646\",\n    \"name\": \"Jaipur\",\n    \"city\": \"Jaipur\",\n    \"district\": \"Jaipur\",\n    \"state\": \"Rajasthan\",\n    \"country\": \"India\",\n    \"countryCode\": \"IN\",\n    \"latitude\": 26.8980237,\n    \"longitude\": 75.7876733,\n    \"category\": \"city\",\n    \"timezone\": \"Asia/Kolkata\",\n    \"source\": \"openstreetmap\",\n    \"birthPlace\": {\n      \"city\": \"Jaipur\",\n      \"state\": \"Rajasthan\",\n      \"country\": \"India\",\n      \"formattedAddress\": \"Jaipur, Rajasthan, India\",\n      \"latitude\": 26.8980237,\n      \"longitude\": 75.7876733,\n      \"timezone\": \"Asia/Kolkata\"\n    },\n    \"displayName\": \"Bais Godam, Jaipur, Jaipur Municipal Corporation, Jaipur Tehsil, Jaipur, Rajasthan, 302001, India\",\n    \"requested\": {\n      \"latitude\": 26.9124,\n      \"longitude\": 75.7873\n    }\n  }\n}"
+            },
+            {
+              "name": "404 - open sea",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/locations/reverse?lat=0&lon=-140",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "locations",
+                    "reverse"
+                  ],
+                  "query": [
+                    {
+                      "key": "lat",
+                      "value": "0"
+                    },
+                    {
+                      "key": "lon",
+                      "value": "-140"
+                    }
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"No city, town or village found at these coordinates\"\n}"
+            },
+            {
+              "name": "400 - latitude out of range",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/locations/reverse?lat=120&lon=75",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "locations",
+                    "reverse"
+                  ],
+                  "query": [
+                    {
+                      "key": "lat",
+                      "value": "120"
+                    },
+                    {
+                      "key": "lon",
+                      "value": "75"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"lat must be between -90 and 90\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

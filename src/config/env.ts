@@ -53,6 +53,20 @@ export const env = {
   /** Railway volume mount path for persistent uploads. Empty = blob/mongo fallback. */
   uploadDir: (process.env.UPLOAD_DIR ?? "").replace(/\/$/, ""),
   blobReadWriteToken: process.env.BLOB_READ_WRITE_TOKEN ?? "",
+  /** Birthplace search (Photon + Nominatim). All optional; override to self-host. */
+  location: {
+    photonUrl: (process.env.PHOTON_BASE_URL || "https://photon.komoot.io").replace(/\/$/, ""),
+    nominatimUrl: (
+      process.env.NOMINATIM_BASE_URL || "https://nominatim.openstreetmap.org"
+    ).replace(/\/$/, ""),
+    /** Nominatim's usage policy requires a User-Agent that identifies the application. */
+    userAgent: process.env.LOCATION_USER_AGENT || "birthplace-search-service/1.0",
+    timeoutMs: Number(process.env.LOCATION_TIMEOUT_MS || 6000),
+    cacheTtlSeconds: Number(process.env.LOCATION_CACHE_TTL_SECONDS || 86400),
+    rateLimitPerMinute: Number(process.env.LOCATION_RATE_LIMIT_PER_MINUTE || 30),
+    photonMinIntervalMs: Number(process.env.PHOTON_MIN_INTERVAL_MS || 250),
+    nominatimMinIntervalMs: Number(process.env.NOMINATIM_MIN_INTERVAL_MS || 1100),
+  },
   /** ImageKit image storage. Used only for blog cover images; when all three are set covers go here before the volume / Blob / MongoDB. */
   imagekit: {
     publicKey: (process.env.IMAGEKIT_PUBLIC_KEY ?? "").trim(),

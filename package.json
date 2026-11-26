@@ -9,7 +9,10 @@
     "start": "node dist/server.js",
     "check": "tsc --noEmit",
     "test:astro": "ts-node --transpile-only src/tests/astro.test.ts",
-    "backfill:astro": "ts-node --transpile-only src/scripts/backfillAstro.ts"
+    "test:locations": "ts-node --transpile-only src/tests/locations.test.ts",
+    "backfill:astro": "ts-node --transpile-only src/scripts/backfillAstro.ts",
+    "migrate:birthplace": "ts-node --transpile-only src/scripts/migrateBirthPlace.ts",
+    "test:birthplace": "ts-node --transpile-only src/tests/birthPlace.test.ts"
   },
   "keywords": [
     "express",
@@ -28,6 +31,7 @@
     "dotenv": "^16.4.5",
     "express": "^4.21.1",
     "firebase-admin": "^14.5.0",
+    "geo-tz": "^8.1.11",
     "google-auth-library": "^11.1.0",
     "helmet": "^8.0.0",
     "jsonwebtoken": "^9.0.2",

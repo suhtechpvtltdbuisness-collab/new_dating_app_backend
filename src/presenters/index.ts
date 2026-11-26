@@ -1,4 +1,5 @@
 import { env } from "../config/env";
+import { presentBirthPlace } from "../services/locations/birthPlace";
 import { toViewablePhotoUrl } from "../services/media.service";
 
 const LOOKING_FOR = ["dating", "relationship", "friendship", "networking"];
@@ -109,7 +110,7 @@ export function presentUser(user: any) {
     starSign: user.starSign ?? "",
     birthTime: user.birthTime ?? null,
     birthTimeKnown: Boolean(user.birthTimeKnown),
-    birthPlace: user.birthPlace ?? null,
+    birthPlace: presentBirthPlace(user.birthPlace),
     sunSign: user.astro?.sunSign ?? null,
     drinking: user.drinking ?? "",
     smoking: user.smoking ?? "",

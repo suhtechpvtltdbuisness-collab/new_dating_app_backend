@@ -1,11 +1,16 @@
 import { AuthError } from "../errors/AuthError";
+import { formatAddress, partsFromLegacyName } from "../services/locations/birthPlace";
 import { displaySign, parseCalendarDate, sunSignFromDate } from "../services/astro/zodiac";
 
 const MIN_AGE = 18;
 const MIN_YEAR = 1900;
 const TIME_REGEX = /^([01]\d|2[0-3]):([0-5]\d)$/;
+const BIRTH_PLACE_SHAPE =
+  "{ city, state, country, formattedAddress, latitude, longitude, timezone }";
 
 function isValidTimeZone(zone: string): boolean {
+  // Intl also accepts raw offsets such as "+05:30"; birth charts need a named zone.
+  if (/^[+-]/.test(zone)) return false;
   try {
     new Intl.DateTimeFormat("en-US", { timeZone: zone });
     return true;
@@ -56,7 +61,8 @@ export function dobDerivedFields(dob: Date): Record<string, unknown> {
  * Accepted payload:
  *   birthTime: "HH:mm" | null            (null clears it)
  *   birthTimeKnown: boolean              (false clears birthTime)
- *   birthPlace: { name, latitude, longitude, timezone } | null
+ *   birthPlace: { city, state?, country, formattedAddress?, latitude, longitude, timezone } | null
+ *     (the old { name, latitude, longitude, timezone } is still accepted and converted)
  */
 export function validateBirthDetails(
   payload: Record<string, unknown>,
@@ -96,23 +102,40 @@ export function validateBirthDetails(
       updates.birthPlace = null;
     } else {
       if (typeof payload.birthPlace !== "object" || Array.isArray(payload.birthPlace)) {
-        throw new AuthError(
-          "birthPlace must be an object: { name, latitude, longitude, timezone }",
-          400,
-        );
+        throw new AuthError(`birthPlace must be an object: ${BIRTH_PLACE_SHAPE}`, 400);
       }
       const place = payload.birthPlace as Record<string, unknown>;
-      const missing = ["name", "latitude", "longitude", "timezone"].filter(
-        (key) => place[key] === undefined || place[key] === null || place[key] === "",
-      );
+      const blank = (key: string) =>
+        place[key] === undefined || place[key] === null || String(place[key]).trim() === "";
+      // Older app builds send a single `name` and none of the structured fields.
+      const legacy = !blank("name") && ["city", "state", "country", "formattedAddress"].every(blank);
+
+      const required = legacy
+        ? ["latitude", "longitude", "timezone"]
+        : ["city", "country", "latitude", "longitude", "timezone"];
+      const missing = required.filter(blank);
       if (missing.length > 0) {
         throw new AuthError(`birthPlace is missing: ${missing.join(", ")}`, 400);
       }
 
-      const name = String(place.name).trim();
-      if (!name || name.length > 200) {
-        throw new AuthError("birthPlace.name must be 1-200 characters", 400);
-      }
+      const field = (key: string): string | null => {
+        if (blank(key)) return null;
+        if (typeof place[key] !== "string") {
+          throw new AuthError(`birthPlace.${key} must be a string`, 400);
+        }
+        const value = (place[key] as string).trim();
+        const max = key === "formattedAddress" || key === "name" ? 300 : 120;
+        if (value.length > max) {
+          throw new AuthError(`birthPlace.${key} must be at most ${max} characters`, 400);
+        }
+        return value;
+      };
+
+      const legacyName = legacy ? (field("name") as string) : null;
+      const parts = legacyName
+        ? partsFromLegacyName(legacyName)
+        : { city: field("city"), state: field("state"), country: field("country") };
+      const formattedAddress = legacyName ?? field("formattedAddress") ?? formatAddress(parts);
 
       const latitude = Number(place.latitude);
       const longitude = Number(place.longitude);
@@ -131,7 +154,7 @@ export function validateBirthDetails(
         );
       }
 
-      updates.birthPlace = { name, latitude, longitude, timezone };
+      updates.birthPlace = { ...parts, formattedAddress, latitude, longitude, timezone };
     }
   }
 

@@ -50,7 +50,14 @@ const userSchema = new Schema(
     birthPlace: {
       type: new Schema(
         {
-          name: { type: String, trim: true, required: true },
+          // Not marked required: records saved in the old shape must still pass
+          // validation on save. The API enforces the required fields.
+          city: { type: String, trim: true },
+          state: { type: String, trim: true, default: null },
+          country: { type: String, trim: true },
+          formattedAddress: { type: String, trim: true },
+          /** Legacy single-line place name. Read-only; replaced by the fields above. */
+          name: { type: String, trim: true },
           latitude: { type: Number, required: true, min: -90, max: 90 },
           longitude: { type: Number, required: true, min: -180, max: 180 },
           timezone: { type: String, trim: true, required: true }, // IANA, e.g. Asia/Kolkata

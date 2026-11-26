@@ -7,6 +7,7 @@ import {
   syncPublicUserIdCounter,
 } from "../utils/publicUserId";
 import { Types } from "mongoose";
+import type { BirthPlace } from "../services/locations/birthPlace";
 
 export interface CreateUserInput {
   phoneNumber: string;
@@ -27,6 +28,9 @@ export interface CreateUserInput {
   authProvider?: "email" | "google";
   starSign?: string;
   astro?: { sunSign: string };
+  birthTime?: string | null;
+  birthTimeKnown?: boolean;
+  birthPlace?: BirthPlace | null;
 }
 
 export function findUserByGoogleId(googleId: string) {

@@ -115,17 +115,24 @@ throws(() => validateBirthDetails({ birthTime: "2:30" }), "2:30 rejected", "HH:m
 throws(() => validateBirthDetails({ birthTime: "14:30", birthTimeKnown: false }), "contradiction rejected");
 throws(() => validateBirthDetails({ birthTimeKnown: true }), "known=true without time rejected");
 
-const place = validateBirthDetails({
-  birthPlace: { name: "Mumbai, India", latitude: 19.076, longitude: 72.8777, timezone: "Asia/Kolkata" },
+const structured = {
+  city: "Mumbai",
+  state: "Maharashtra",
+  country: "India",
+  formattedAddress: "Mumbai, Maharashtra, India",
+  latitude: 19.076,
+  longitude: 72.8777,
+  timezone: "Asia/Kolkata",
+};
+const place = validateBirthDetails({ birthPlace: structured });
+assert(JSON.stringify(place.birthPlace) === JSON.stringify(structured), "valid birthPlace stored");
+const legacyPlace = validateBirthDetails({
+  birthPlace: { name: "Mumbai, Maharashtra, India", latitude: 19.076, longitude: 72.8777, timezone: "Asia/Kolkata" },
 });
-assert(
-  JSON.stringify(place.birthPlace) ===
-    JSON.stringify({ name: "Mumbai, India", latitude: 19.076, longitude: 72.8777, timezone: "Asia/Kolkata" }),
-  "valid birthPlace stored",
-);
+assert(JSON.stringify(legacyPlace.birthPlace) === JSON.stringify(structured), "old name shape converted");
 assert(validateBirthDetails({ birthPlace: null }).birthPlace === null, "null birthPlace clears");
-throws(() => validateBirthDetails({ birthPlace: { name: "X", latitude: 95, longitude: 0, timezone: "UTC" } }), "lat 95 rejected", "range");
-throws(() => validateBirthDetails({ birthPlace: { name: "X", latitude: 1, longitude: 1, timezone: "Mars/Base" } }), "bad timezone rejected", "IANA");
+throws(() => validateBirthDetails({ birthPlace: { city: "X", country: "Y", latitude: 95, longitude: 0, timezone: "UTC" } }), "lat 95 rejected", "range");
+throws(() => validateBirthDetails({ birthPlace: { city: "X", country: "Y", latitude: 1, longitude: 1, timezone: "Mars/Base" } }), "bad timezone rejected", "IANA");
 throws(() => validateBirthDetails({ birthPlace: { name: "X" } }), "incomplete birthPlace rejected", "missing");
 throws(() => validateBirthDetails({ birthPlace: "Mumbai" }), "string birthPlace rejected");
 assert(Object.keys(validateBirthDetails({ name: "x" })).length === 0, "no birth fields -> no updates");

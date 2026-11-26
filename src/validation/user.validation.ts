@@ -1,5 +1,5 @@
 import { AuthError } from "../errors/AuthError";
-import { validateDob } from "./astro.validation";
+import { validateBirthDetails, validateDob } from "./astro.validation";
 import { isValidPhoneNumber, normalizePhoneNumber } from "../utils/phone";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -14,6 +14,9 @@ export interface RegisterInput {
   location: {
     coordinates: [number, number];
   };
+  birthTime?: string | null;
+  birthTimeKnown?: boolean;
+  birthPlace?: Record<string, unknown> | null;
   active?: boolean;
   ipAddress?: string;
   email: string;
@@ -70,6 +73,7 @@ export function validateRegisterInput(
 
   // Rejects invalid, future and under-18 dates before any database work.
   validateDob(dob);
+  validateBirthDetails(payload as unknown as Record<string, unknown>);
 
   const normalizedPhone = normalizePhoneNumber(phoneNumber);
   if (!isValidPhoneNumber(normalizedPhone)) {

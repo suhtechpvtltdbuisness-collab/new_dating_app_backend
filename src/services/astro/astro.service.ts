@@ -3,6 +3,7 @@
  * Today it is sun-sign only; a full birth chart can later replace `chartFor`
  * without changing the API response shape.
  */
+import { presentBirthPlace } from "../locations/birthPlace";
 import { Types } from "mongoose";
 import { AuthError } from "../../errors/AuthError";
 import { UserModel } from "../../models/User";
@@ -85,7 +86,7 @@ export async function getMyAstro(userId: string) {
       dob: user.dob ?? null,
       birthTime: user.birthTime ?? null,
       birthTimeKnown: Boolean(user.birthTimeKnown),
-      birthPlace: user.birthPlace ?? null,
+      birthPlace: presentBirthPlace(user.birthPlace),
     },
     missing,
     // Sun-sign scoring only needs DOB. Time + place unlock full-chart scoring later.

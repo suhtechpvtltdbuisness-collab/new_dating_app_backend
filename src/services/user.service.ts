@@ -16,7 +16,8 @@ import {
 } from "../repository/user.repository";
 import { isPremiumActive, presentUser } from "../presenters";
 import { displaySign, sunSignFromDate } from "./astro/zodiac";
-import { validateDob } from "../validation/astro.validation";
+import { validateBirthDetails, validateDob } from "../validation/astro.validation";
+import { presentBirthPlace } from "./locations/birthPlace";
 import { AuthError } from "../errors/AuthError";
 import { sha256 } from "../utils/hash";
 import {
@@ -116,6 +117,8 @@ export async function registerWithEmail(
 
   const dob = validateDob(input.dob);
   const sunSign = sunSignFromDate(dob);
+  // Optional birthTime / birthTimeKnown / birthPlace, same rules as profile updates.
+  const birthDetails = validateBirthDetails(input as unknown as Record<string, unknown>);
 
   const user = await createUser({
     phoneNumber: input.phoneNumber,
@@ -123,6 +126,7 @@ export async function registerWithEmail(
     dob,
     starSign: displaySign(sunSign),
     astro: { sunSign },
+    ...birthDetails,
     gender: input.gender,
     interestedIn: input.interestedIn,
     profile: input.profile,
@@ -145,6 +149,7 @@ export async function registerWithEmail(
     publicUserId: user.publicUserId ?? "",
     email: user.email,
     isPremium: false,
+    birthPlace: presentBirthPlace(user.birthPlace),
     ...tokens,
   };
 }
@@ -168,6 +173,7 @@ export async function loginWithEmail(payload: LoginInput) {
     publicUserId: user.publicUserId ?? "",
     email: user.email,
     isPremium: isPremiumActive(user),
+    birthPlace: presentBirthPlace(user.birthPlace),
     ...tokens,
   };
 }
@@ -207,6 +213,7 @@ export async function loginWithGoogle(idToken?: string, accessToken?: string) {
     publicUserId: user.publicUserId ?? "",
     email: user.email,
     isPremium: isPremiumActive(user),
+    birthPlace: presentBirthPlace(user.birthPlace),
     ...tokens,
   };
 }
@@ -237,6 +244,7 @@ export async function loginUser(payload: Partial<LoginRequestInput>) {
     publicUserId: user.publicUserId ?? "",
     email: user.email,
     isPremium: isPremiumActive(user),
+    birthPlace: presentBirthPlace(user.birthPlace),
     ...tokens,
   };
 }
