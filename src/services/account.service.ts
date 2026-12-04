@@ -10,6 +10,7 @@ import {
   validateUpdateProfileInput,
 } from "../validation/profile.validation";
 import { canSeeIncognitoUser } from "./incognito.service";
+import { endCallsBetween } from "./call.service";
 import { announceConversationClosed } from "./chatAccess.service";
 
 async function requireUser(userId: string) {
@@ -178,6 +179,9 @@ export async function blockUser(actorId: string, blockedUserId: string) {
   }
 
   // Blocking ends the chat for both people straight away.
+  endCallsBetween(String(user._id), validBlockedId).catch((error) =>
+    console.error("Failed to end calls", error),
+  );
   announceConversationClosed(String(user._id), validBlockedId).catch((error) =>
     console.error("Announcing closed conversation failed", error),
   );

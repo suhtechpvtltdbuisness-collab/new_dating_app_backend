@@ -249,6 +249,57 @@ function buildMessage(token: string, input: PushInput): Message {
 }
 
 /**
+ * Rings (or stops ringing) the user's phones. Android gets a data-only message
+ * so the app draws its own call alert; iOS gets a normal notification for an
+ * incoming call. Never throws.
+ */
+export async function pushCallSignal(
+  userId: string,
+  data: Record<string, string> & { event: "call_incoming" | "call_ended"; callId: string },
+): Promise<void> {
+  const firebase = firebaseApp();
+  if (!firebase) return;
+
+  try {
+    const devices = await DeviceTokenModel.find({ userId })
+      .select("token platform preferences")
+      .lean();
+    const incoming = data.event === "call_incoming";
+    const messages: Message[] = [];
+    for (const device of devices) {
+      if (device.preferences?.enabled === false) continue;
+      if (device.platform === "android") {
+        messages.push({
+          token: device.token,
+          data,
+          android: { priority: "high", ttl: incoming ? 45_000 : 60_000 },
+        });
+      } else if (device.platform === "ios" && incoming) {
+        messages.push({
+          token: device.token,
+          data,
+          notification: {
+            title: data.callerName || "Vellora",
+            body: `Incoming ${data.callType} call`,
+          },
+          apns: {
+            headers: {
+              "apns-priority": "10",
+              "apns-collapse-id": `call_${data.callId}`,
+              "apns-expiration": String(Math.floor(Date.now() / 1000) + 45),
+            },
+            payload: { aps: { sound: "default" } },
+          },
+        });
+      }
+    }
+    if (messages.length > 0) await getMessaging(firebase).sendEach(messages);
+  } catch (error) {
+    console.error(`Call push to user ${userId} failed`, error);
+  }
+}
+
+/**
  * Pushes to every device the user is signed in on. Never throws. The app
  * ignores pushes while it's in the foreground (the socket shows those).
  */

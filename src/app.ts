@@ -10,6 +10,7 @@ import { errorHandler, notFoundHandler } from "./middlewares/errorHandler";
 import adminRouter from "./routes/admin.routes";
 import astroRouter from "./routes/astro.routes";
 import authRouter from "./routes/auth.routes";
+import callRouter from "./routes/call.routes";
 import chatHistoryRouter from "./routes/chat-history.routes";
 import chatUsersRouter from "./routes/chat-users.routes";
 import chatRouter from "./routes/chat.routes";
@@ -148,6 +149,7 @@ app.use(
     "/site-content",
     "/payments",
     "/astro",
+    "/calls",
   ],
   async (_req, _res, next) => {
     try {
@@ -177,6 +179,7 @@ app.use("/blogs", blogRouter);
 app.use("/site-content", siteContentRouter);
 app.use("/payments", paymentRouter);
 app.use("/astro", astroRouter);
+app.use("/calls", callRouter);
 app.use("/api/v1/locations", locationRouter);
 
 app.use(notFoundHandler);

@@ -3,6 +3,7 @@ import { ConversationModel } from "../models/Conversation";
 import { UserModel } from "../models/User";
 import { countUnreadNotifications } from "../repository/notification.repository";
 import { AuthError } from "../errors/AuthError";
+import { endCallsIfStillOffline } from "./call.service";
 import { chatPartnerIds } from "./chatAccess.service";
 import {
   markAllIncomingDelivered,
@@ -182,6 +183,7 @@ export const socketHooks: SocketHooks = {
 
   onUserOffline(userId) {
     setPresence(userId, false).catch(logFailure("Presence update failed"));
+    endCallsIfStillOffline(userId);
   },
 
   onMessage(userId, message, socket) {

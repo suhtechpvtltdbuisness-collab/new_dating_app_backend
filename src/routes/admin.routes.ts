@@ -42,6 +42,10 @@ import {
   adminUpdateSiteContentHandler,
   getSiteContentHandler,
 } from "../controller/siteContent.controller";
+import {
+  adminGetCallSettingsHandler,
+  adminUpdateCallSettingsHandler,
+} from "../controller/call.controller";
 import { adminListPaymentsHandler } from "../controller/payment.controller";
 import { uploadAdminCover, uploadAny } from "../middlewares/upload";
 import { authenticateAdmin } from "../middlewares/authenticateAdmin";
@@ -103,5 +107,9 @@ adminRouter.post("/website-content", adminUpdateSiteContentHandler);
 
 // Payment Transactions History
 adminRouter.get("/payments", adminListPaymentsHandler);
+
+// Voice & video calls (ZEGOCLOUD)
+adminRouter.get("/call-settings", adminGetCallSettingsHandler);
+adminRouter.put("/call-settings", adminUpdateCallSettingsHandler);
 
 export default adminRouter;

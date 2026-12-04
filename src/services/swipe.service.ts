@@ -15,6 +15,7 @@ import {
   validateSwipeUserId,
 } from "../validation/swipe.validation";
 import { validateObjectId } from "../validation/chat.validation";
+import { endCallsBetween } from "./call.service";
 import { announceConversationClosed } from "./chatAccess.service";
 import { canSeeIncognitoUser } from "./incognito.service";
 import { notifyUser } from "./notification.service";
@@ -60,6 +61,9 @@ function announceMatch(sides: [MatchSide, MatchSide], matchedAt: Date): void {
 function announceMatchRemoved(recipientId: string, removedById: string): void {
   emitToUser(recipientId, "match_removed", { userId: removedById });
   // Their chat is closed too; both apps drop it live.
+  endCallsBetween(recipientId, removedById).catch((error) =>
+    console.error("Failed to end calls", error),
+  );
   announceConversationClosed(recipientId, removedById).catch((error) =>
     console.error("Announcing closed conversation failed", error),
   );
